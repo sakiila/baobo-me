@@ -1,4 +1,5 @@
 import { initFluidKeynote } from './fluid-keynote';
+import { initFluidType } from './fluid-type';
 
 interface GithubPayload {
   publicRepos: number;
@@ -444,15 +445,72 @@ function initHeaderScrollState(): void {
   const header = document.getElementById('site-header');
   if (!header) return;
 
-  let scrolled = false;
+  const track = document.getElementById('keynote-track');
+  const works = document.getElementById('works');
+  const photo = document.getElementById('photography');
+  const about = document.getElementById('about');
+  const navLinks = Array.from(header.querySelectorAll<HTMLAnchorElement>('[data-nav-target]'));
+  const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+
+  let lastSurface = '';
+  let lastTheme = '';
+  let lastSection = '';
+
   const sync = () => {
-    const next = window.scrollY > 24;
-    if (next !== scrolled) {
-      scrolled = next;
-      header.dataset.scrolled = String(next);
+    const probeY = 36;
+    const worksRect = works?.getBoundingClientRect();
+    const trackRect = track?.getBoundingClientRect();
+    const photoRect = photo?.getBoundingClientRect();
+    const aboutRect = about?.getBoundingClientRect();
+
+    let surface: 'hero' | 'dark' | 'light' = 'hero';
+    let themeColor = '#ffffff';
+
+    if (worksRect && worksRect.top <= probeY && worksRect.bottom > probeY) {
+      surface = 'dark';
+      themeColor = '#08090c';
+    } else if (trackRect && trackRect.bottom > probeY) {
+      surface = 'hero';
+      const scrollable = Math.max(1, (track?.offsetHeight || 1) - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, -trackRect.top / scrollable));
+      const midMist = Math.sin(progress * Math.PI);
+      themeColor = midMist > 0.5 ? '#f6f8fc' : '#ffffff';
+    } else {
+      surface = 'light';
+      themeColor = '#ffffff';
+    }
+
+    if (surface !== lastSurface) {
+      lastSurface = surface;
+      header.dataset.surface = surface;
+      document.documentElement.dataset.headerSurface = surface;
+    }
+
+    if (themeMeta && themeColor !== lastTheme) {
+      lastTheme = themeColor;
+      themeMeta.content = themeColor;
+    }
+
+    let current = '';
+    const midY = window.innerHeight * 0.35;
+    if (aboutRect && aboutRect.top <= midY) {
+      current = 'about';
+    } else if (photoRect && photoRect.top <= midY) {
+      current = 'photography';
+    } else if (worksRect && worksRect.top <= midY) {
+      current = 'works';
+    }
+
+    if (current !== lastSection) {
+      lastSection = current;
+      navLinks.forEach((link) => {
+        link.dataset.current = String(link.dataset.navTarget === current);
+      });
     }
   };
+
   window.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync, { passive: true });
   sync();
 }
 
@@ -460,6 +518,7 @@ const boot = () => {
   initMotionControls();
   initHeaderScrollState();
   initFluidKeynote();
+  initFluidType();
   initScrollFilamentFallback();
   initCommandPalette();
   initPhotoLightbox();

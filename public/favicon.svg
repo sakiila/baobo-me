@@ -1,15 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <radialGradient id="orb" cx="35%" cy="30%" r="70%">
+    <linearGradient id="ring" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e8f0fe"/>
+      <stop offset="38%" stop-color="#93c5fd"/>
+      <stop offset="70%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <radialGradient id="core" cx="38%" cy="32%" r="65%">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="48%" stop-color="#dbeafe"/>
-      <stop offset="82%" stop-color="#c4b5fd"/>
-      <stop offset="100%" stop-color="#93c5fd"/>
+      <stop offset="55%" stop-color="#dbeafe"/>
+      <stop offset="100%" stop-color="#818cf8"/>
     </radialGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="#fbfbfd"/>
-  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" stroke="#1d1d1f" stroke-opacity="0.08"/>
-  <circle cx="32" cy="32" r="20" fill="url(#orb)"/>
-  <ellipse cx="26" cy="24" rx="7" ry="4" transform="rotate(-24 26 24)" fill="#ffffff" fill-opacity="0.88"/>
-  <circle cx="32" cy="32" r="20" stroke="#ffffff" stroke-opacity="0.9" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="21" stroke="url(#ring)" stroke-width="11"/>
+  <circle cx="32" cy="32" r="21" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2"/>
+  <circle cx="32" cy="32" r="8" fill="url(#core)"/>
+  <ellipse cx="22" cy="18" rx="7" ry="3.2" transform="rotate(-32 22 18)" fill="#ffffff" fill-opacity="0.88"/>
 </svg>

@@ -100,12 +100,17 @@ float mapScene(vec3 p) {
   float m2 = smoothstep(0.0, 1.0, clamp(uMorph - 1.0, 0.0, 1.0));
   float d = mix(mix(dTorus, dPrism, m1), dOrbs, m2) + ripple;
 
-  // Live 3D ferrofluid metaball attraction reaching toward pointer
+  // Live 3D ferrofluid metaball attraction — activates only in the right-hand sculpture zone so all 3 Hero acts stay spotless
   if (uHover > 0.02) {
     vec3 attr = getAttractorPos();
-    float cursorR = mix(0.02, 0.23 + uCharge * 0.12, uHover);
-    float dCursor = length(p - attr) - cursorR;
-    d = smin(d, dCursor, 0.46 * uHover);
+    float rightZone = smoothstep(0.47, 0.57, uPointer.x);
+    float prox = smoothstep(1.32, 0.72, length(attr.xy)) * rightZone;
+    float strength = uHover * prox;
+    if (strength > 0.01) {
+      float cursorR = mix(0.01, 0.24 + uCharge * 0.12, strength);
+      float dCursor = length(p - attr) - cursorR;
+      d = smin(d, dCursor, 0.48 * strength);
+    }
   }
 
   return d;
@@ -375,6 +380,8 @@ export function initFluidKeynote(): void {
           const damp = holding ? 1.8 * omega : 1.15 * omega;
           chargeVel += ((chargeTarget - charge) * omega * omega - chargeVel * damp) * dt;
           charge += chargeVel * dt;
+
+          window.dispatchEvent(new CustomEvent('hero:charge', { detail: Math.max(0, charge) }));
 
           if (trailTick >= 0.022) {
             trailTick = 0;
