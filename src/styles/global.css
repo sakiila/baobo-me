@@ -1,0 +1,526 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Registered custom properties for smooth spotlight & optical beam interpolation */
+@property --spot-inner {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --spot-outer {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Void & glass surfaces */
+  --bg-void: #05060a;
+  --bg-void: oklch(0.112 0.013 265);
+  --bg-elevated: rgba(15, 19, 30, 0.72);
+  --bg-elevated: oklch(0.168 0.016 265 / 0.64);
+  --bg-elevated-strong: rgba(18, 22, 35, 0.88);
+  --bg-elevated-strong: oklch(0.185 0.018 265 / 0.84);
+
+  /* Crisp inks with WCAG AA+ contrast */
+  --ink-primary: #f4f6fb;
+  --ink-primary: oklch(0.968 0.008 260);
+  --ink-secondary: #a8b2c7;
+  --ink-secondary: oklch(0.765 0.022 260);
+  --ink-muted: #7c879e;
+  --ink-muted: oklch(0.62 0.022 260);
+
+  /* Optical hairlines */
+  --line-subtle: rgba(255, 255, 255, 0.08);
+  --line-subtle: oklch(1 0 0 / 0.085);
+  --line-hover: rgba(255, 255, 255, 0.2);
+  --line-hover: oklch(1 0 0 / 0.2);
+
+  /* Default optical preset: Prism */
+  --accent-a: #7dd3fc;
+  --accent-a: oklch(0.82 0.12 212);
+  --accent-b: #818cf8;
+  --accent-b: oklch(0.69 0.17 268);
+  --accent-c: #e879f9;
+  --accent-c: oklch(0.75 0.17 315);
+  --accent-strong: #93c5fd;
+  --accent-strong: oklch(0.84 0.13 215);
+  --accent-glow: oklch(0.75 0.15 235 / 0.24);
+
+  /* Physics-based spring easing with standard fallback */
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: linear(
+    0,
+    0.009,
+    0.035 2.1%,
+    0.141 4.4%,
+    0.723 12.9%,
+    0.938 16.7%,
+    1.017 18.8%,
+    1.077 21%,
+    1.102 22.8%,
+    1.112 24.7%,
+    1.109 26.8%,
+    1.093 29.4%,
+    1.023 36.6%,
+    0.995 40.9%,
+    0.985 45.2%,
+    0.987 50.6%,
+    1.003 62.5%,
+    1.002 74%,
+    1
+  );
+}
+
+:root[data-optics="infrared"] {
+  --accent-a: #fdba74;
+  --accent-a: oklch(0.82 0.14 60);
+  --accent-b: #fb7185;
+  --accent-b: oklch(0.71 0.19 18);
+  --accent-c: #c084fc;
+  --accent-c: oklch(0.73 0.17 310);
+  --accent-strong: #fda4af;
+  --accent-strong: oklch(0.82 0.15 35);
+  --accent-glow: oklch(0.72 0.18 25 / 0.24);
+}
+
+:root[data-optics="monochrome"] {
+  --accent-a: #f8fafc;
+  --accent-a: oklch(0.96 0.005 260);
+  --accent-b: #cbd5e1;
+  --accent-b: oklch(0.82 0.01 260);
+  --accent-c: #94a3b8;
+  --accent-c: oklch(0.68 0.012 260);
+  --accent-strong: #ffffff;
+  --accent-strong: oklch(0.98 0 0);
+  --accent-glow: oklch(0.9 0.01 260 / 0.16);
+}
+
+html {
+  background-color: var(--bg-void);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--bg-void);
+  color: var(--ink-primary);
+  overflow-x: clip;
+  position: relative;
+}
+
+::selection {
+  background: color-mix(in oklch, var(--accent-b) 42%, transparent);
+  color: var(--ink-primary);
+}
+
+/* Visually hidden utility (accessible skip links & screen-reader helpers) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 120;
+  padding: 0.65rem 1rem;
+  border-radius: 999px;
+  background: var(--bg-elevated-strong);
+  border: 1px solid var(--accent-strong);
+  color: var(--ink-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: 0 12px 32px oklch(0 0 0 / 0.55);
+}
+
+/* High-contrast accessible focus ring */
+:where(a:any-link, button, input, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 3px;
+}
+
+/* Subtle static fallback aura underneath WebGL2 canvas */
+.void-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(62% 52% at 18% 14%, color-mix(in oklch, var(--accent-a) 16%, transparent), transparent 72%),
+    radial-gradient(50% 46% at 84% 24%, color-mix(in oklch, var(--accent-b) 15%, transparent), transparent 70%),
+    radial-gradient(54% 48% at 52% 92%, color-mix(in oklch, var(--accent-c) 11%, transparent), transparent 74%),
+    var(--bg-void);
+  transition: background 0.5s ease;
+}
+
+/* Architectural subtle coordinate grid overlay */
+.optical-grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.34;
+  background-image:
+    linear-gradient(to right, oklch(1 0 0 / 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(1 0 0 / 0.032) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 85% 70% at 50% 25%, black 25%, transparent 95%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 25%, black 25%, transparent 95%);
+}
+
+/* Top scroll progress optical filament (native CSS scroll-timeline + JS fallback) */
+.scroll-filament {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  z-index: 90;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--accent-a), var(--accent-b), var(--accent-c));
+  box-shadow: 0 0 14px var(--accent-glow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes filament-grow {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .scroll-filament {
+      animation: filament-grow auto linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-filament {
+    display: none;
+  }
+}
+
+/* Scroll-driven entry depth reveal (progressive enhancement; resting state is always fully visible) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes optical-reveal {
+      from {
+        opacity: 0.12;
+        transform: translateY(28px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .reveal-on-scroll {
+      animation: optical-reveal auto linear both;
+      animation-timeline: view();
+      animation-range: entry 4% entry 34%;
+    }
+  }
+}
+
+/* Precision glass surface with interactive pointer spotlight border */
+.optical-card {
+  position: relative;
+  border-radius: 1.35rem;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, oklch(0.175 0.016 265 / 0.86) 0%, oklch(0.145 0.015 265 / 0.82) 100%) padding-box,
+    radial-gradient(
+      340px circle at var(--mouse-x) var(--mouse-y),
+      color-mix(in oklch, var(--card-accent, var(--accent-a)) 52%, oklch(1 0 0 / 0.2)),
+      oklch(1 0 0 / 0.09) 55%
+    ) border-box;
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.08),
+    0 24px 60px -28px oklch(0 0 0 / 0.72);
+  transition:
+    box-shadow 0.35s ease,
+    transform 0.55s var(--ease-snappy);
+  transition-timing-function: ease, var(--ease-spring);
+  --mouse-x: 50%;
+  --mouse-y: 0%;
+  --spot-inner: 0px;
+  --spot-outer: 0px;
+}
+
+.optical-card:hover {
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.14),
+    0 28px 70px -26px oklch(0 0 0 / 0.85),
+    0 0 0 1px color-mix(in oklch, var(--card-accent, var(--accent-a)) 18%, transparent);
+  --spot-inner: 90px;
+  --spot-outer: 290px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .optical-card:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.optical-card__sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    --spot-inner 0.28s ease-out,
+    --spot-outer 0.28s ease-out;
+  background: radial-gradient(
+    circle at var(--mouse-x) var(--mouse-y),
+    color-mix(in oklch, var(--card-accent, var(--accent-a)) 18%, transparent),
+    transparent 65%
+  );
+  mask-image: radial-gradient(
+    circle at var(--mouse-x) var(--mouse-y),
+    black var(--spot-inner, 0px),
+    transparent var(--spot-outer, 0px)
+  );
+  -webkit-mask-image: radial-gradient(
+    circle at var(--mouse-x) var(--mouse-y),
+    black var(--spot-inner, 0px),
+    transparent var(--spot-outer, 0px)
+  );
+}
+
+.optical-card__rim {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .optical-card,
+  .optical-card__sheen {
+    transition: box-shadow 0.2s ease !important;
+  }
+}
+
+/* Signature spinning optical prism pill (clean 1px border-box beam, never covers text) */
+.prism-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  border-radius: 999px;
+  padding: 0.42rem 0.9rem;
+  border: 1px solid oklch(1 0 0 / 0.12);
+  background: oklch(0.145 0.015 265 / 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
+  color: var(--ink-secondary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes prism-orbit {
+    from {
+      --beam-angle: 0deg;
+    }
+    to {
+      --beam-angle: 360deg;
+    }
+  }
+
+  .prism-pill--live {
+    border-color: transparent;
+    background:
+      linear-gradient(oklch(0.14 0.015 265 / 0.94), oklch(0.14 0.015 265 / 0.94)) padding-box,
+      conic-gradient(
+        from var(--beam-angle),
+        oklch(1 0 0 / 0.1) 0deg,
+        oklch(1 0 0 / 0.1) 215deg,
+        var(--accent-a) 280deg,
+        var(--accent-c) 325deg,
+        oklch(1 0 0 / 0.1) 360deg
+      ) border-box;
+    animation: prism-orbit 8s linear infinite;
+  }
+
+  :root[data-optics-paused="true"] .prism-pill--live {
+    animation-play-state: paused;
+  }
+}
+
+/* Editorial serif accent gradient */
+.editorial-accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  background: linear-gradient(108deg, var(--ink-primary) 12%, var(--accent-a) 55%, var(--accent-c) 98%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Tabular numbers everywhere telemetry / dates appear */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native modal dialog top-layer animations & scroll containment (MWG compliant) */
+dialog.optical-dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid oklch(1 0 0 / 0.14);
+  border-radius: 1.35rem;
+  background: oklch(0.145 0.016 265 / 0.92);
+  color: var(--ink-primary);
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.12),
+    0 32px 96px oklch(0 0 0 / 0.78);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: var(--ease-snappy);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.optical-dialog {
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+dialog.optical-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.optical-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: oklch(0.06 0.01 265 / 0);
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog.optical-dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(0) scale(1);
+
+    @starting-style {
+      transform: translateY(10px) scale(0.97);
+    }
+  }
+}
+
+dialog.optical-dialog[open]:where(:not([data-closing]))::backdrop {
+  background-color: oklch(0.05 0.012 265 / 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  @starting-style {
+    background-color: oklch(0.06 0.01 265 / 0);
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.optical-dialog,
+  dialog.optical-dialog::backdrop {
+    transition-duration: 0.1s;
+  }
+}
+
+/* Interactive target sizing for coarse touch devices */
+@media (pointer: coarse) {
+  .tap-target {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
+
+/* Live edge status pulse dot (calm, well below flash threshold) */
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent-a);
+  box-shadow: 0 0 10px var(--accent-a);
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes slow-breathe {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.45;
+      transform: scale(0.86);
+    }
+  }
+
+  .status-dot--live {
+    animation: slow-breathe 3.2s ease-in-out infinite;
+  }
+
+  :root[data-optics-paused="true"] .status-dot--live {
+    animation-play-state: paused;
+  }
+}

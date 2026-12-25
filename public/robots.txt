@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://baobo.me/sitemap.xml

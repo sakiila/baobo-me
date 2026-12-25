@@ -1,0 +1,234 @@
+---
+import { PROFILE } from '../data/profile';
+---
+
+<section id="top" class="relative px-4 pt-14 pb-16 sm:px-6 sm:pt-20 sm:pb-24">
+  <div class="mx-auto max-w-6xl">
+    <!-- Live Cloudflare Edge Telemetry Pill -->
+    <div class="mb-8 flex flex-wrap items-center gap-3">
+      <div class="prism-pill prism-pill--live">
+        <span class="status-dot status-dot--live" aria-hidden="true"></span>
+        <span data-edge-summary class="tabular">EDGE · CLOUDFLARE WORKERS · LIVE</span>
+      </div>
+      <span class="font-mono text-xs tracking-wide text-[var(--ink-muted)]">
+        {PROFILE.tagline}
+      </span>
+    </div>
+
+    <div class="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-8">
+      <!-- Primary Identity & Narrative -->
+      <div class="lg:col-span-7">
+        <h1
+          id="main-content"
+          tabindex="-1"
+          class="m-0 text-4xl leading-[1.06] font-semibold tracking-[-0.04em] text-[var(--ink-primary)] outline-none sm:text-6xl lg:text-[4.15rem]"
+        >
+          {PROFILE.headlineLead}
+          <span class="editorial-accent block pt-1 font-normal sm:inline sm:pt-0">
+            {' '}{PROFILE.headlineAccent}
+          </span>
+        </h1>
+
+        <p class="mt-7 max-w-2xl text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
+          {PROFILE.bio}
+        </p>
+
+        <!-- Primary Actions -->
+        <div class="mt-9 flex flex-wrap items-center gap-3">
+          <a
+            href="#works"
+            class="tap-target inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--ink-primary)] px-5 py-2.5 text-sm font-semibold text-[#06070c] no-underline transition-transform duration-300 hover:scale-[1.02] hover:bg-white"
+          >
+            <span>Explore Selected Works</span>
+            <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M3.5 8h9m0 0L8.75 4.25M12.5 8l-3.75 3.75"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+
+          <a
+            href={PROFILE.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="tap-target inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 py-2.5 text-sm font-medium text-[var(--ink-primary)] no-underline backdrop-blur-md transition-colors hover:border-white/25 hover:bg-white/[0.09]"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.72-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"
+              />
+            </svg>
+            <span>GitHub @{PROFILE.handle}</span>
+          </a>
+
+          <button
+            type="button"
+            data-open-palette
+            class="tap-target inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-white/10 bg-transparent px-4 py-2.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:border-white/20 hover:bg-white/[0.04] hover:text-[var(--ink-primary)]"
+          >
+            <span>Quick Jump</span>
+            <kbd class="rounded border border-white/15 px-1.5 py-0.5 font-mono text-[11px]">⌘K</kbd>
+          </button>
+        </div>
+
+        <!-- Craft Pillars -->
+        <ul
+          role="list"
+          class="m-0 mt-12 grid list-none gap-4 border-t border-white/10 pt-8 p-0 sm:grid-cols-3"
+        >
+          {
+            PROFILE.craftPillars.map((pillar) => (
+              <li class="space-y-1.5">
+                <p class="m-0 font-mono text-[11px] tracking-widest text-[var(--accent-a)]">
+                  {pillar.index}
+                </p>
+                <p class="m-0 text-sm font-medium text-[var(--ink-primary)]">{pillar.title}</p>
+                <p class="m-0 text-xs leading-relaxed text-[var(--ink-muted)]">{pillar.detail}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- Right Live Telemetry & GitHub Pulse Optical Instrument -->
+      <aside class="lg:col-span-5" aria-label="Edge telemetry and GitHub pulse">
+        <div class="optical-card overflow-hidden p-5 sm:p-6">
+          <div class="optical-card__sheen" aria-hidden="true"></div>
+          <div class="optical-card__rim" aria-hidden="true"></div>
+
+          <div class="relative z-10 space-y-5">
+            <!-- Edge node header -->
+            <div class="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+              <div>
+                <p class="m-0 font-mono text-[11px] tracking-widest text-[var(--ink-muted)] uppercase">
+                  Runtime Telemetry
+                </p>
+                <p data-edge-location class="mt-1 mb-0 text-sm font-medium text-[var(--ink-primary)]">
+                  Cloudflare Workers Static Assets
+                </p>
+              </div>
+              <span
+                data-edge-proto
+                class="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-[var(--accent-a)] tabular"
+              >
+                HTTP/3 · TLS 1.3
+              </span>
+            </div>
+
+            <!-- GitHub live pulse -->
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <p class="m-0 font-mono text-[11px] tracking-widest text-[var(--ink-muted)] uppercase">
+                  GitHub Pulse · @{PROFILE.handle}
+                </p>
+                <span data-gh-freshness class="font-mono text-[11px] text-[var(--accent-a)]">
+                  Cached at Edge
+                </span>
+              </div>
+
+              <!-- Key metrics -->
+              <div class="mt-3 grid grid-cols-3 gap-2.5">
+                <div class="rounded-xl border border-white/8 bg-black/25 p-3">
+                  <p class="m-0 font-mono text-[10px] tracking-wider text-[var(--ink-muted)] uppercase">
+                    Public Repos
+                  </p>
+                  <p data-gh-repos class="mt-1 mb-0 font-mono text-lg font-semibold text-[var(--ink-primary)] tabular">
+                    30+
+                  </p>
+                </div>
+                <div class="rounded-xl border border-white/8 bg-black/25 p-3">
+                  <p class="m-0 font-mono text-[10px] tracking-wider text-[var(--ink-muted)] uppercase">
+                    Shipped Apps
+                  </p>
+                  <p class="mt-1 mb-0 font-mono text-lg font-semibold text-[var(--ink-primary)] tabular">
+                    06
+                  </p>
+                </div>
+                <div class="rounded-xl border border-white/8 bg-black/25 p-3">
+                  <p class="m-0 font-mono text-[10px] tracking-wider text-[var(--ink-muted)] uppercase">
+                    Stars
+                  </p>
+                  <p data-gh-stars class="mt-1 mb-0 font-mono text-lg font-semibold text-[var(--ink-primary)] tabular">
+                    —
+                  </p>
+                </div>
+              </div>
+
+              <!-- Spectral activity bars -->
+              <div
+                data-gh-bars
+                class="mt-4 flex h-12 items-end gap-2 rounded-xl border border-white/8 bg-black/25 px-3.5 py-2.5"
+                aria-hidden="true"
+              >
+                {
+                  [34, 52, 46, 76, 62, 88, 72, 84, 56, 92, 80, 68].map((pct) => (
+                    <span
+                      data-gh-bar
+                      class="flex-1 rounded-[3px] transition-all duration-500"
+                      style={`height: ${pct}%; background: linear-gradient(180deg, var(--accent-a), var(--accent-b)); opacity: ${(0.35 + (pct / 100) * 0.65).toFixed(2)};`}
+                    />
+                  ))
+                }
+              </div>
+
+              <!-- Recently pushed repos -->
+              <div class="mt-4">
+                <p class="m-0 mb-1.5 font-mono text-[10px] tracking-widest text-[var(--ink-muted)] uppercase">
+                  Recent Public Activity
+                </p>
+                <ul data-gh-recent role="list" class="m-0 list-none space-y-0.5 p-0">
+                  <li>
+                    <a
+                      href="https://github.com/sakiila/shrimpreel"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="group flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-xs no-underline transition-colors hover:bg-white/[0.05]"
+                    >
+                      <span class="flex items-center gap-2 truncate text-[var(--ink-primary)] group-hover:text-[var(--accent-a)]">
+                        <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-a)] opacity-75" aria-hidden="true"></span>
+                        <span class="truncate font-mono">shrimpreel</span>
+                      </span>
+                      <span class="shrink-0 font-mono text-[11px] text-[var(--ink-muted)]">TypeScript</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="https://github.com/sakiila/gengar-bark-next"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="group flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-xs no-underline transition-colors hover:bg-white/[0.05]"
+                    >
+                      <span class="flex items-center gap-2 truncate text-[var(--ink-primary)] group-hover:text-[var(--accent-a)]">
+                        <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-a)] opacity-75" aria-hidden="true"></span>
+                        <span class="truncate font-mono">gengar-bark-next</span>
+                      </span>
+                      <span class="shrink-0 font-mono text-[11px] text-[var(--ink-muted)]">TypeScript</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="https://github.com/sakiila/moego-pet-match"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="group flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-xs no-underline transition-colors hover:bg-white/[0.05]"
+                    >
+                      <span class="flex items-center gap-2 truncate text-[var(--ink-primary)] group-hover:text-[var(--accent-a)]">
+                        <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-a)] opacity-75" aria-hidden="true"></span>
+                        <span class="truncate font-mono">moego-pet-match</span>
+                      </span>
+                      <span class="shrink-0 font-mono text-[11px] text-[var(--ink-muted)]">TypeScript</span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>

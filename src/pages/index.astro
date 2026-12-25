@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import HeroSection from '../components/HeroSection.astro';
+import WorksSection from '../components/WorksSection.astro';
+import PhotographySection from '../components/PhotographySection.astro';
+import CareerWritingSection from '../components/CareerWritingSection.astro';
+import Overlays from '../components/Overlays.astro';
+---
+
+<BaseLayout>
+  <Navbar />
+  <main>
+    <HeroSection />
+    <WorksSection />
+    <PhotographySection />
+    <CareerWritingSection />
+  </main>
+  <Overlays />
+</BaseLayout>

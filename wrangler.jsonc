@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "baobo-me",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-25",
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "GITHUB_USERNAME": "sakiila",
+    "SITE_ORIGIN": "https://baobo.me"
+  },
+  // After preview verification and detaching baobo.me from legacy Cloudflare Pages,
+  // uncomment routes below (and configure www.baobo.me -> baobo.me 301 Redirect Rule or route):
+  // "routes": [
+  //   { "pattern": "baobo.me", "custom_domain": true },
+  //   { "pattern": "www.baobo.me", "custom_domain": true }
+  // ],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  }
+}
