@@ -329,21 +329,17 @@ function initCommandPalette(): void {
   });
 }
 
-// --- Photography EXIF Lightbox (<dialog>) ---
+// --- Photography Gallery Lightbox (<dialog>) ---
 interface PhotoMeta {
   id: string;
   title: string;
-  location: string;
-  year: string;
-  exif: {
-    lens: string;
-    aperture: string;
-    shutter: string;
-    iso: string;
-  };
-  imageSrc?: string;
+  series: string;
+  ratioLabel: string;
+  exif?: string;
+  imageSrc: string;
+  width: number;
+  height: number;
   alt: string;
-  toneGradient: string;
 }
 
 function initPhotoLightbox(): void {
@@ -365,7 +361,6 @@ function initPhotoLightbox(): void {
   const metaEl = dialog.querySelector<HTMLElement>('[data-lb-meta]');
   const exifEl = dialog.querySelector<HTMLElement>('[data-lb-exif]');
   const imgEl = dialog.querySelector<HTMLImageElement>('[data-lb-img]');
-  const plateEl = dialog.querySelector<HTMLElement>('[data-lb-plate]');
   const counterEl = dialog.querySelector<HTMLElement>('[data-lb-counter]');
 
   const renderPhoto = (index: number) => {
@@ -374,23 +369,19 @@ function initPhotoLightbox(): void {
     if (!item) return;
 
     if (titleEl) titleEl.textContent = item.title;
-    if (metaEl) metaEl.textContent = `${item.location}, ${item.year}`;
+    if (metaEl) metaEl.textContent = item.series;
     if (counterEl) {
       counterEl.textContent = `${currentIndex + 1} / ${photos.length}`;
     }
     if (exifEl) {
-      exifEl.textContent = `${item.exif.lens}, ${item.exif.aperture}, ${item.exif.shutter}, ${item.exif.iso}`;
+      exifEl.textContent = item.exif ? `${item.exif} · ${item.ratioLabel}` : item.ratioLabel;
     }
 
-    if (item.imageSrc && imgEl && plateEl) {
+    if (imgEl) {
       imgEl.src = item.imageSrc;
       imgEl.alt = item.alt;
-      imgEl.hidden = false;
-      plateEl.hidden = true;
-    } else if (plateEl && imgEl) {
-      imgEl.hidden = true;
-      plateEl.hidden = false;
-      plateEl.style.background = item.toneGradient;
+      imgEl.width = item.width;
+      imgEl.height = item.height;
     }
   };
 

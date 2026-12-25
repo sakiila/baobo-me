@@ -1,88 +1,66 @@
 import type { ImageMetadata } from 'astro';
-
-/**
- * Drop 4–8 curated photographs into `src/assets/photos/`, import them here,
- * and bind `image: yourPhoto` on each item. Astro's Sharp pipeline outputs
- * responsive AVIF + WebP renditions automatically at build time.
- */
+import helixBridge from '../assets/photos/helix-bridge.jpg';
+import atriumDome from '../assets/photos/atrium-dome.jpg';
+import filamentStudy from '../assets/photos/filament-study.jpg';
+import afterHours from '../assets/photos/after-hours.jpg';
 
 export interface PhotoStudy {
   id: string;
   title: string;
-  location: string;
-  year: string;
-  aspect: 'wide' | 'narrow' | 'equal';
-  exif: {
-    lens: string;
-    aperture: string;
-    shutter: string;
-    iso: string;
-  };
-  image?: ImageMetadata;
+  series: string;
+  span: 'wide' | 'narrow';
+  mobileAspect: 'aspect-[16/9]' | 'aspect-[4/3]';
+  objectPosition: string;
+  ratioLabel: string;
+  image: ImageMetadata;
   alt: string;
-  /** Cohesive monochrome silver-glass tone matching the hero optical world */
-  toneGradient: string;
+  /** Optional camera EXIF line if you want to display lens/exposure metadata later */
+  exif?: string;
 }
 
 export const PHOTOS: PhotoStudy[] = [
   {
-    id: 'frame-01',
-    title: 'Morning Mist',
-    location: 'Coastal Horizon',
-    year: '2026',
-    aspect: 'wide',
-    exif: {
-      lens: '35mm',
-      aperture: 'f/1.4',
-      shutter: '1/500s',
-      iso: 'ISO 100',
-    },
-    alt: 'Optical study 1 awaiting curated photograph',
-    toneGradient: 'linear-gradient(135deg, #f3f5f8 0%, #e7ecf3 55%, #f4f5f7 100%)',
+    id: 'helix-bridge',
+    title: 'Helix Bridge',
+    series: 'Night Architecture',
+    span: 'wide',
+    mobileAspect: 'aspect-[16/9]',
+    objectPosition: '50% 52%',
+    ratioLabel: '16:9 · 1920 × 1080',
+    image: helixBridge,
+    alt: 'Illuminated spiral pedestrian skybridge curving through the dark night with white rail lighting and cool blue underglow',
   },
   {
-    id: 'frame-02',
-    title: 'Architectural Glass',
-    location: 'Urban Geometry',
-    year: '2026',
-    aspect: 'narrow',
-    exif: {
-      lens: '50mm',
-      aperture: 'f/2.0',
-      shutter: '1/1000s',
-      iso: 'ISO 100',
-    },
-    alt: 'Optical study 2 awaiting curated photograph',
-    toneGradient: 'linear-gradient(155deg, #f5f5f7 0%, #e9ebef 58%, #f2f3f6 100%)',
+    id: 'atrium-dome',
+    title: 'Atrium Dome',
+    series: 'Monochrome',
+    span: 'narrow',
+    mobileAspect: 'aspect-[4/3]',
+    objectPosition: '46% 42%',
+    ratioLabel: '4:3 · 1440 × 1080',
+    image: atriumDome,
+    alt: 'Black-and-white upward view of a circular glass-domed architectural atrium with concentric balconies and tall columns',
   },
   {
-    id: 'frame-03',
-    title: 'Late Light',
-    location: 'Quiet Street',
-    year: '2026',
-    aspect: 'equal',
-    exif: {
-      lens: '28mm',
-      aperture: 'f/2.8',
-      shutter: '1/250s',
-      iso: 'ISO 200',
-    },
-    alt: 'Optical study 3 awaiting curated photograph',
-    toneGradient: 'linear-gradient(140deg, #f5f4f3 0%, #ebeae8 55%, #f4f4f6 100%)',
+    id: 'filament-study',
+    title: 'Filament',
+    series: 'Light Study',
+    span: 'narrow',
+    mobileAspect: 'aspect-[4/3]',
+    objectPosition: '36% 45%',
+    ratioLabel: '4:3 · 1440 × 1080',
+    image: filamentStudy,
+    alt: 'Minimalist chiaroscuro close-up of a warm glowing incandescent bulb inside a dark matte shade against pure black',
   },
   {
-    id: 'frame-04',
-    title: 'Silver Stillness',
-    location: 'Monochrome Study',
-    year: '2026',
-    aspect: 'equal',
-    exif: {
-      lens: '85mm',
-      aperture: 'f/1.8',
-      shutter: '1/800s',
-      iso: 'ISO 100',
-    },
-    alt: 'Optical study 4 awaiting curated photograph',
-    toneGradient: 'linear-gradient(145deg, #f4f5f7 0%, #e5e7ec 55%, #f1f2f5 100%)',
+    id: 'after-hours',
+    title: 'After Hours',
+    series: 'Night Street',
+    span: 'wide',
+    mobileAspect: 'aspect-[4/3]',
+    objectPosition: '50% 53%',
+    ratioLabel: '4:3 · 1440 × 1080',
+    image: afterHours,
+    alt: 'Warmly lit ramen dining room viewed through dark symmetrical street windows with hanging woven paper lanterns',
   },
 ];

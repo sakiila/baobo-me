@@ -181,14 +181,14 @@ const year = new Date().getFullYear();
   </div>
 </dialog>
 
-<!-- Native <dialog> Photography EXIF Lightbox -->
+<!-- Native <dialog> Photography Gallery Lightbox -->
 <dialog
   id="photo-lightbox"
   closedby="any"
   aria-labelledby="lightbox-title"
-  class="liquid-dialog w-[min(94vw,54rem)] max-h-[90dvh] overflow-hidden"
+  class="liquid-dialog w-[min(94vw,64rem)] max-h-[92dvh] overflow-hidden"
 >
-  <div class="flex max-h-[90dvh] flex-col">
+  <div class="flex max-h-[92dvh] flex-col">
     <div class="flex items-center justify-between gap-3 border-b border-black/[0.07] px-5 py-3.5">
       <div>
         <h1 id="lightbox-title" data-lb-title class="font-display m-0 text-[16px] font-medium tracking-[-0.02em] text-[var(--ink-primary)]">
@@ -210,22 +210,20 @@ const year = new Date().getFullYear();
       </div>
     </div>
 
-    <div class="overflow-y-auto p-5">
+    <div class="overflow-y-auto p-4 sm:p-5">
       <div
         data-lb-media-frame
         style="view-transition-name: active-photo-frame;"
-        class="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[var(--bg-surface)]"
+        class="relative flex min-h-[240px] w-full items-center justify-center overflow-hidden rounded-xl bg-[#0b0c10]"
       >
-        <img data-lb-img hidden src="" alt="" width="1440" height="900" class="h-full w-full object-contain" />
-        <div data-lb-plate class="relative flex h-full w-full items-center justify-center">
-          <svg class="h-full w-full opacity-55" viewBox="0 0 800 500" fill="none" aria-hidden="true">
-            <circle cx="400" cy="250" r="144" stroke="#111113" stroke-opacity="0.07" stroke-width="1" />
-            <circle cx="400" cy="250" r="56" stroke="#111113" stroke-opacity="0.06" stroke-width="1" />
-          </svg>
-          <p class="liquid-glass pointer-events-none absolute bottom-4 left-4 m-0 rounded-full px-3.5 py-1.5 text-[12px] text-[var(--ink-secondary)]">
-            Add curated photos in <span translate="no" class="font-mono">src/assets/photos/</span>
-          </p>
-        </div>
+        <img
+          data-lb-img
+          src=""
+          alt=""
+          width="1920"
+          height="1080"
+          class="block max-h-[68dvh] w-full object-contain"
+        />
       </div>
 
       <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
