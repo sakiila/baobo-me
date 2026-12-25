@@ -12,11 +12,11 @@
   /* Single coherent ceramic-white & optical-silver material world */
   --bg-page: #ffffff;
   --bg-surface: #f5f5f7;
-  --bg-surface-hover: #ededf0;
+  --bg-surface-hover: #eeeff2;
 
   --ink-primary: #111113;
-  --ink-secondary: #585860;
-  --ink-muted: #76767f;
+  --ink-secondary: #52525b;
+  --ink-muted: #74747e;
 
   --accent: #0066cc;
   --accent-hover: #0052a3;
@@ -24,13 +24,16 @@
   --hairline: rgba(17, 17, 19, 0.09);
   --hairline-strong: rgba(17, 17, 19, 0.16);
 
-  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-bg: rgba(255, 255, 255, 0.8);
   --shadow-glass:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 10px 30px -14px rgba(17, 17, 19, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 12px 32px -14px rgba(17, 17, 19, 0.14),
     0 1px 2px rgba(17, 17, 19, 0.05);
 
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Authored silk motion curves (exit faster than enter) */
+  --ease-silk: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
 }
 
 html {
@@ -128,13 +131,26 @@ button {
   outline: none;
 }
 
-/* Minimal link underline offset */
 a {
-  text-underline-offset: 0.22em;
+  text-underline-offset: 0.24em;
   text-decoration-thickness: 1px;
 }
 
-/* Quiet single-pixel top scroll indicator */
+/* Navbar scroll-reactive hairline elevation */
+.site-header {
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 0.35s var(--ease-silk),
+    border-color 0.35s var(--ease-silk),
+    box-shadow 0.35s var(--ease-silk);
+}
+
+.site-header[data-scrolled="true"] {
+  border-bottom-color: rgba(17, 17, 19, 0.06);
+  box-shadow: 0 10px 30px -24px rgba(17, 17, 19, 0.16);
+}
+
+/* Whisper-thin top scroll filament */
 .scroll-filament {
   position: fixed;
   top: 0;
@@ -173,36 +189,193 @@ a {
   }
 }
 
-/* Borderless floating glass control */
+/* Single authored focal entrance: optical camera focus-pull on Hero only (visible by default) */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes optical-focus-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+      filter: blur(5px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+  }
+
+  @keyframes crystal-emerge {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .hero-enter {
+    animation: optical-focus-in 0.72s var(--ease-silk) backwards;
+  }
+
+  .hero-enter-1 {
+    animation-delay: 0.04s;
+  }
+  .hero-enter-2 {
+    animation-delay: 0.12s;
+  }
+  .hero-enter-3 {
+    animation-delay: 0.2s;
+  }
+  .hero-enter-4 {
+    animation-delay: 0.28s;
+  }
+
+  .hero-crystal-enter {
+    animation: crystal-emerge 0.85s var(--ease-silk) 0.08s backwards;
+  }
+}
+
+/* Borderless floating frosted control */
 .liquid-glass {
   background: var(--glass-bg);
   border: 0;
-  backdrop-filter: saturate(180%) blur(24px);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(185%) blur(24px);
+  -webkit-backdrop-filter: saturate(185%) blur(24px);
   box-shadow: var(--shadow-glass);
 }
 
-/* Monochrome ceramic surface for featured showcases (zero stroke, no candy hues) */
+/* Tactile button press feedback (hover stays stable, active compresses subtly) */
+.tactile-btn {
+  transition:
+    transform 0.22s var(--ease-silk),
+    background-color 0.22s ease,
+    opacity 0.22s ease,
+    box-shadow 0.28s var(--ease-silk);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tactile-btn:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Monochrome ceramic showcase container — outer stays stationary on hover, children carry silk motion */
 .ceramic-surface {
   background-color: var(--bg-surface);
   border-radius: 1.5rem;
   border: 0;
+  transition: background-color 0.42s var(--ease-silk);
+}
+
+.ceramic-surface:hover {
+  background-color: var(--bg-surface-hover);
+}
+
+/* Unmarky interactive optical diff craft inside featured showcase */
+.unmarky-plate {
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 1.125rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 14px 34px -20px rgba(17, 17, 19, 0.16);
   transition:
-    background-color 0.35s var(--ease-out-expo),
-    transform 0.5s var(--ease-out-expo);
+    transform 0.55s var(--ease-silk),
+    box-shadow 0.55s var(--ease-silk);
+}
+
+.unmarky-token {
+  transition:
+    opacity 0.45s var(--ease-silk),
+    filter 0.45s var(--ease-silk);
+}
+
+.unmarky-beam {
+  position: relative;
+  height: 1px;
+  width: 100%;
+  background: var(--hairline);
+  overflow: hidden;
+}
+
+.unmarky-beam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, var(--accent) 50%, transparent 100%);
+  transform: translateX(-100%);
+  opacity: 0;
+  transition:
+    transform 0.72s var(--ease-silk),
+    opacity 0.35s ease;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .ceramic-surface:hover {
-    background-color: var(--bg-surface-hover);
+  .ceramic-surface:hover .unmarky-plate,
+  .ceramic-surface:focus-within .unmarky-plate {
+    transform: translateY(-3px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      0 22px 44px -22px rgba(17, 17, 19, 0.22);
+  }
+
+  .ceramic-surface:hover .unmarky-token,
+  .ceramic-surface:focus-within .unmarky-token {
+    opacity: 0.24;
+    filter: blur(1.2px);
+  }
+
+  .ceramic-surface:hover .unmarky-beam::after,
+  .ceramic-surface:focus-within .unmarky-beam::after {
+    transform: translateX(100%);
+    opacity: 0.85;
   }
 }
 
-/* Borderless editorial row for secondary works */
+/* ViralFaceVideo three-frame silk fan choreography (inner child motion only) */
+.reel-frame {
+  transition:
+    transform 0.62s var(--ease-silk),
+    box-shadow 0.52s var(--ease-silk),
+    background-color 0.35s ease;
+}
+
+.reel-play {
+  transition:
+    transform 0.45s var(--ease-silk),
+    background-color 0.28s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ceramic-surface:hover .reel-frame--left,
+  .ceramic-surface:focus-within .reel-frame--left {
+    transform: translateX(-6px) translateY(-2px) rotate(-3deg);
+  }
+
+  .ceramic-surface:hover .reel-frame--center,
+  .ceramic-surface:focus-within .reel-frame--center {
+    transform: translateY(-6px) scale(1.025);
+    box-shadow: 0 24px 44px -20px rgba(17, 17, 19, 0.24);
+  }
+
+  .ceramic-surface:hover .reel-frame--right,
+  .ceramic-surface:focus-within .reel-frame--right {
+    transform: translateX(6px) translateY(-2px) rotate(3deg);
+  }
+
+  .ceramic-surface:hover .reel-play,
+  .ceramic-surface:focus-within .reel-play {
+    transform: scale(1.08);
+    background-color: var(--accent);
+  }
+}
+
+/* Borderless Swiss hairline row — stationary row hit target, inner title & arrow glide smoothly */
 .work-row {
   position: relative;
   border-top: 1px solid var(--hairline);
-  transition: background-color 0.25s var(--ease-out-expo);
+  transition: background-color 0.32s var(--ease-silk);
 }
 
 .work-row:last-child {
@@ -213,36 +386,85 @@ a {
   background-color: var(--bg-surface);
 }
 
+.work-row__title {
+  display: inline-block;
+  transition:
+    transform 0.42s var(--ease-silk),
+    color 0.22s ease;
+}
+
+.work-row__arrow {
+  transition:
+    transform 0.42s var(--ease-silk),
+    opacity 0.28s ease;
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .work-row:hover .work-row__title {
+    transform: translateX(6px);
+  }
+
+  .work-row:hover .work-row__arrow {
+    transform: translate(3px, -3px);
+    opacity: 1;
+  }
+}
+
+/* Photography optical lens plate hover choreography (child layers move, outer frame fixed) */
+.photo-inner {
+  transition: transform 0.72s var(--ease-silk);
+}
+
+.photo-rings {
+  transition:
+    transform 0.9s var(--ease-silk),
+    opacity 0.55s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .photo-trigger:hover .photo-inner,
+  .photo-trigger:focus-visible .photo-inner {
+    transform: scale(1.03);
+  }
+
+  .photo-trigger:hover .photo-rings,
+  .photo-trigger:focus-visible .photo-rings {
+    transform: scale(1.06) rotate(14deg);
+    opacity: 0.82;
+  }
+}
+
 .hairline {
   height: 1px;
   width: 100%;
   background: var(--hairline);
 }
 
-/* Native <dialog> — borderless Spotlight & EXIF Lightbox (MWG compliant) */
+/* Native <dialog> — borderless Spotlight & EXIF Lightbox (MWG compliant; faster exit than enter) */
 dialog.liquid-dialog {
   margin: auto;
   padding: 0;
   border: 0;
-  border-radius: 1.25rem;
-  background: rgba(255, 255, 255, 0.9);
+  border-radius: 1.35rem;
+  background: rgba(255, 255, 255, 0.92);
   color: var(--ink-primary);
-  backdrop-filter: saturate(190%) blur(32px);
-  -webkit-backdrop-filter: saturate(190%) blur(32px);
+  backdrop-filter: saturate(190%) blur(34px);
+  -webkit-backdrop-filter: saturate(190%) blur(34px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    0 32px 84px -20px rgba(17, 17, 19, 0.24),
-    0 2px 8px rgba(17, 17, 19, 0.06);
+    0 36px 90px -22px rgba(17, 17, 19, 0.26),
+    0 2px 10px rgba(17, 17, 19, 0.06);
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
-  transition-duration: 0.22s;
-  transition-timing-function: var(--ease-out-expo);
+  transition-duration: 0.18s;
+  transition-timing-function: var(--ease-exit);
   transition-behavior: allow-discrete;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   dialog.liquid-dialog {
-    transform: translateY(8px) scale(0.98);
+    transform: translateY(10px) scale(0.978);
   }
 }
 
@@ -257,13 +479,15 @@ dialog.liquid-dialog::backdrop {
   backdrop-filter: blur(0px);
   -webkit-backdrop-filter: blur(0px);
   transition-property: background-color, backdrop-filter, display, overlay;
-  transition-duration: 0.22s;
-  transition-timing-function: ease-out;
+  transition-duration: 0.18s;
+  transition-timing-function: var(--ease-exit);
   transition-behavior: allow-discrete;
 }
 
 dialog.liquid-dialog[open]:where(:not([data-closing])) {
   opacity: 1;
+  transition-duration: 0.32s;
+  transition-timing-function: var(--ease-silk);
 
   @starting-style {
     opacity: 0;
@@ -273,15 +497,17 @@ dialog.liquid-dialog[open]:where(:not([data-closing])) {
     transform: translateY(0) scale(1);
 
     @starting-style {
-      transform: translateY(8px) scale(0.98);
+      transform: translateY(10px) scale(0.978);
     }
   }
 }
 
 dialog.liquid-dialog[open]:where(:not([data-closing]))::backdrop {
-  background-color: rgba(17, 17, 19, 0.22);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background-color: rgba(17, 17, 19, 0.24);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition-duration: 0.32s;
+  transition-timing-function: var(--ease-silk);
 
   @starting-style {
     background-color: rgba(17, 17, 19, 0);

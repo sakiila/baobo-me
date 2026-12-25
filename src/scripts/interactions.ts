@@ -478,8 +478,25 @@ async function hydrateGithubLine(): Promise<void> {
   }
 }
 
+function initHeaderScrollState(): void {
+  const header = document.getElementById('site-header');
+  if (!header) return;
+
+  let scrolled = false;
+  const sync = () => {
+    const next = window.scrollY > 24;
+    if (next !== scrolled) {
+      scrolled = next;
+      header.dataset.scrolled = String(next);
+    }
+  };
+  window.addEventListener('scroll', sync, { passive: true });
+  sync();
+}
+
 const boot = () => {
   initMotionControls();
+  initHeaderScrollState();
   initLiquidGlass();
   initScrollFilamentFallback();
   initCommandPalette();

@@ -4,31 +4,31 @@ import { PROFILE } from '../data/profile';
 const activeSocials = PROFILE.socials.filter((item) => item.enabled !== false);
 ---
 
-<section id="about" class="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24">
-  <div class="mx-auto max-w-[1160px]">
-    <div class="hairline mb-14"></div>
+<section id="about" class="scroll-mt-20 px-5 py-20 sm:px-8 sm:py-28">
+  <div class="mx-auto max-w-[1260px]">
+    <div class="hairline mb-16"></div>
 
     <div class="grid gap-12 lg:grid-cols-12 lg:gap-10">
       <div class="lg:col-span-4">
-        <h2 class="font-display m-0 text-[2rem] leading-[1.08] font-medium tracking-[-0.035em] text-[var(--ink-primary)] sm:text-[2.75rem]">
+        <h2 class="font-display m-0 text-[2.4rem] leading-[1.05] font-medium tracking-[-0.036em] text-[var(--ink-primary)] sm:text-[3.35rem]">
           About
         </h2>
       </div>
 
-      <div class="grid gap-10 sm:grid-cols-3 lg:col-span-8">
+      <div class="grid gap-12 sm:grid-cols-3 lg:col-span-8">
         <!-- Experience -->
         <div>
           <h3 class="m-0 text-[13px] font-medium text-[var(--ink-muted)]">
             Experience
           </h3>
-          <ul role="list" class="m-0 mt-5 list-none space-y-5 p-0">
+          <ul role="list" class="m-0 mt-6 list-none space-y-6 p-0">
             {
               PROFILE.experiences.map((exp) => (
                 <li>
-                  <p class="font-display m-0 text-[16px] font-medium tracking-[-0.02em] text-[var(--ink-primary)]">
+                  <p class="font-display m-0 text-[18px] font-medium tracking-[-0.022em] text-[var(--ink-primary)]">
                     {exp.role}
                   </p>
-                  <p class="mt-1 mb-0 text-[14px] text-[var(--ink-secondary)]">
+                  <p class="mt-1.5 mb-0 text-[15px] text-[var(--ink-secondary)]">
                     {exp.organizationUrl ? (
                       <a
                         href={exp.organizationUrl}
@@ -52,20 +52,20 @@ const activeSocials = PROFILE.socials.filter((item) => item.enabled !== false);
           <h3 class="m-0 text-[13px] font-medium text-[var(--ink-muted)]">
             Writing and code
           </h3>
-          <div class="mt-5 space-y-5">
+          <div class="mt-6 space-y-6">
             <div>
               <a
                 href={PROFILE.blogUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="font-display inline-flex items-baseline gap-1.5 text-[16px] font-medium tracking-[-0.02em] text-[var(--ink-primary)] no-underline hover:text-[var(--accent)] hover:underline"
+                class="font-display inline-flex items-baseline gap-1.5 text-[18px] font-medium tracking-[-0.022em] text-[var(--ink-primary)] no-underline hover:text-[var(--accent)] hover:underline"
               >
                 <span>Blog</span>
                 <span class="font-sans text-[14px] font-normal text-[var(--ink-muted)]" lang="zh-CN">
                   {PROFILE.blogNativeName}
                 </span>
               </a>
-              <p class="mt-1 mb-0 text-[14px] text-[var(--ink-secondary)]">
+              <p class="mt-1.5 mb-0 text-[15px] text-[var(--ink-secondary)]">
                 Technical notes archived at <span translate="no">blog.baobo.me</span>
               </p>
             </div>
@@ -76,11 +76,11 @@ const activeSocials = PROFILE.socials.filter((item) => item.enabled !== false);
                 target="_blank"
                 rel="noopener noreferrer"
                 translate="no"
-                class="font-display inline-flex items-center text-[16px] font-medium tracking-[-0.02em] text-[var(--ink-primary)] no-underline hover:text-[var(--accent)] hover:underline"
+                class="font-display inline-flex items-center text-[18px] font-medium tracking-[-0.022em] text-[var(--ink-primary)] no-underline hover:text-[var(--accent)] hover:underline"
               >
                 GitHub @{PROFILE.handle}
               </a>
-              <p data-github-line class="mt-1 mb-0 text-[14px] text-[var(--ink-secondary)] tabular">
+              <p data-github-line class="mt-1.5 mb-0 text-[15px] text-[var(--ink-secondary)] tabular">
                 Public repositories and open-source tools
               </p>
             </div>
@@ -92,8 +92,8 @@ const activeSocials = PROFILE.socials.filter((item) => item.enabled !== false);
           <h3 class="m-0 text-[13px] font-medium text-[var(--ink-muted)]">
             Contact
           </h3>
-          <div class="mt-5 space-y-4">
-            <ul role="list" class="m-0 list-none space-y-2.5 p-0">
+          <div class="mt-6 space-y-5">
+            <ul role="list" class="m-0 list-none space-y-3 p-0">
               {
                 activeSocials.map((link) => (
                   <li>
@@ -101,10 +101,10 @@ const activeSocials = PROFILE.socials.filter((item) => item.enabled !== false);
                       href={link.href}
                       target={link.external ? '_blank' : undefined}
                       rel={link.external ? 'noopener noreferrer' : undefined}
-                      class="inline-flex items-baseline gap-2 text-[15px] font-medium text-[var(--accent)] no-underline hover:underline"
+                      class="inline-flex items-baseline gap-2 text-[16px] font-medium text-[var(--accent)] no-underline hover:underline"
                     >
                       <span>{link.label}</span>
-                      <span translate="no" class="text-[13px] font-normal text-[var(--ink-muted)]">
+                      <span translate="no" class="text-[14px] font-normal text-[var(--ink-muted)]">
                         {link.handle}
                       </span>
                     </a>
@@ -116,10 +116,10 @@ const activeSocials = PROFILE.socials.filter((item) => item.enabled !== false);
             <div class="pt-1">
               {
                 PROFILE.email ? (
-                  <div class="flex flex-wrap items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-2.5">
                     <a
                       href={`mailto:${PROFILE.email}`}
-                      class="tap-target inline-flex min-h-9 items-center rounded-full bg-[var(--ink-primary)] px-4 py-1.5 text-[13px] font-medium text-white no-underline transition-opacity hover:opacity-85"
+                      class="tactile-btn tap-target inline-flex min-h-10 items-center rounded-full bg-[var(--ink-primary)] px-5 py-2 text-[14px] font-medium text-white no-underline hover:opacity-85"
                     >
                       Send email
                     </a>
@@ -127,7 +127,7 @@ const activeSocials = PROFILE.socials.filter((item) => item.enabled !== false);
                       type="button"
                       data-copy-text={PROFILE.email}
                       data-copy-label="Email"
-                      class="tap-target inline-flex min-h-9 cursor-pointer items-center rounded-full border-0 bg-[var(--bg-surface)] px-4 py-1.5 text-[13px] font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-hover)]"
+                      class="tactile-btn tap-target inline-flex min-h-10 cursor-pointer items-center rounded-full border-0 bg-[var(--bg-surface)] px-5 py-2 text-[14px] font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-surface-hover)]"
                     >
                       Copy email
                     </button>
@@ -137,7 +137,7 @@ const activeSocials = PROFILE.socials.filter((item) => item.enabled !== false);
                     type="button"
                     data-copy-text={PROFILE.siteUrl}
                     data-copy-label="baobo.me"
-                    class="tap-target inline-flex min-h-9 cursor-pointer items-center rounded-full border-0 bg-[var(--bg-surface)] px-4 py-1.5 text-[13px] font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-hover)]"
+                    class="tactile-btn tap-target inline-flex min-h-10 cursor-pointer items-center rounded-full border-0 bg-[var(--bg-surface)] px-5 py-2 text-[14px] font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-surface-hover)]"
                   >
                     Copy site link
                   </button>
