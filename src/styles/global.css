@@ -343,40 +343,150 @@ html[data-header-surface="dark"] .scroll-filament {
   }
 }
 
-/* Apple Pro Obsidian Dark Works Stage */
+/* Apple Pro Obsidian Dark Works Directory — Restrained Optical Hairline Sheen + Focus Dimming */
 .obsidian-stage {
   background-color: #08090c;
   color: #f5f5f7;
 }
 
+.obsidian-horizon {
+  background: radial-gradient(
+    ellipse 68% 58% at 50% 0%,
+    rgba(130, 175, 255, 0.11) 0%,
+    rgba(180, 195, 255, 0.035) 48%,
+    transparent 78%
+  );
+}
+
+.works-directory {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
 .obsidian-row {
-  border-top: 1px solid rgba(255, 255, 255, 0.11);
-  transition: background-color 0.28s var(--ease-silk);
+  position: relative;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  transition: opacity 0.36s var(--ease-silk);
 }
 
-.obsidian-row:last-child {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+/* Restrained spotlight focus: dim sibling rows softly when hovering or focusing any item */
+@media (hover: hover) and (pointer: fine) {
+  .works-directory:has(.obsidian-row:hover) .obsidian-row:not(:hover) {
+    opacity: 0.4;
+  }
 }
 
-.obsidian-row:hover {
-  background-color: rgba(255, 255, 255, 0.045);
+.obsidian-row__link {
+  overflow: hidden;
+  border-radius: 0.75rem;
 }
 
-/* Critically-damped spring magnetic preview window */
-.works-floating-preview {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 65;
-  width: 288px;
-  pointer-events: none;
+.obsidian-row__link:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: -2px;
+}
+
+/* Specular silver-sapphire beam gliding smoothly along the 1px hairline under cursor */
+.obsidian-row__beam {
   opacity: 0;
-  transition: opacity 0.24s var(--ease-silk);
-  will-change: transform, opacity;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) 0px,
+    rgba(210, 232, 255, 0.85),
+    rgba(96, 165, 250, 0.38) 42%,
+    transparent 74%
+  );
+  transition: opacity 0.35s var(--ease-silk);
 }
 
-.works-floating-preview[data-visible="true"] {
+/* Subtle cursor-following optical surface tint echoing the Hero liquid crystal */
+.obsidian-row__sheen {
+  opacity: 0;
+  background: radial-gradient(
+    460px circle at var(--mx, 50%) var(--my, 50%),
+    var(--row-tint, rgba(147, 197, 253, 0.1)),
+    rgba(255, 255, 255, 0.025) 40%,
+    transparent 72%
+  );
+  transition: opacity 0.38s var(--ease-silk);
+}
+
+.obsidian-row:hover .obsidian-row__beam,
+.obsidian-row:hover .obsidian-row__sheen,
+.obsidian-row:focus-within .obsidian-row__beam,
+.obsidian-row:focus-within .obsidian-row__sheen {
   opacity: 1;
+}
+
+.obsidian-row__tag {
+  color: #636370;
+  transition: color 0.32s var(--ease-silk);
+}
+
+.obsidian-row:hover .obsidian-row__tag,
+.obsidian-row:focus-within .obsidian-row__tag {
+  color: #a5b4fc;
+}
+
+/* Variable font weight surge echoing Hero Fluid Type */
+.obsidian-row__name {
+  font-variation-settings: "wght" 460;
+  transition:
+    transform 0.42s var(--ease-silk),
+    font-variation-settings 0.42s var(--ease-silk),
+    color 0.32s var(--ease-silk);
+}
+
+.obsidian-row:hover .obsidian-row__name,
+.obsidian-row:focus-within .obsidian-row__name {
+  color: #ffffff;
+  font-variation-settings: "wght" 620;
+  transform: translateX(6px);
+}
+
+.obsidian-row__desc {
+  color: #8e8e98;
+  transition: color 0.32s var(--ease-silk);
+}
+
+.obsidian-row:hover .obsidian-row__desc,
+.obsidian-row:focus-within .obsidian-row__desc {
+  color: #e4e4ea;
+}
+
+.obsidian-row__pill {
+  color: #a1a1aa;
+  background-color: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition:
+    background-color 0.32s var(--ease-silk),
+    border-color 0.32s var(--ease-silk),
+    color 0.32s var(--ease-silk);
+}
+
+.obsidian-row:hover .obsidian-row__pill,
+.obsidian-row:focus-within .obsidian-row__pill {
+  color: #08090c;
+  background-color: #f5f5f7;
+  border-color: #f5f5f7;
+}
+
+.obsidian-row__arrow {
+  opacity: 0.65;
+  transition:
+    transform 0.36s var(--ease-silk),
+    opacity 0.28s ease;
+}
+
+.obsidian-row:hover .obsidian-row__arrow,
+.obsidian-row:focus-within .obsidian-row__arrow {
+  opacity: 1;
+  transform: translate(2.5px, -2.5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .obsidian-row__name,
+  .obsidian-row__arrow {
+    transform: none !important;
+  }
 }
 
 /* Photography optical lens plate hover choreography */

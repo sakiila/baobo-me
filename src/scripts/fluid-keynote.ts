@@ -514,96 +514,21 @@ export function initFluidKeynote(): void {
     });
   }
 
-  // Critically-damped spring magnetic preview window on the Obsidian Works stage
+  // Cursor-tracked 1px specular hairline beam & optical sheen on the Works directory (no floating popup)
   const list = document.getElementById('works-list');
-  const floater = document.getElementById('works-floating-preview');
   const isFinePointer = window.matchMedia('(pointer: fine)').matches;
-  if (!list || !floater || !isFinePointer || motionQuery.matches) return;
-
-  const nameEl = floater.querySelector<HTMLElement>('[data-fp-name]');
-  const domainEl = floater.querySelector<HTMLElement>('[data-fp-domain]');
-  const sloganEl = floater.querySelector<HTMLElement>('[data-fp-slogan]');
-  const tagEl = floater.querySelector<HTMLElement>('[data-fp-tag]');
-  const glowEl = floater.querySelector<HTMLElement>('[data-fp-glow]');
-
-  let active = false;
-  let targetFX = 0;
-  let targetFY = 0;
-  let curFX = 0;
-  let curFY = 0;
-  let velFX = 0;
-  let velFY = 0;
-  let fRaf = 0;
-  let fLast = performance.now();
-
-  const computePos = (clientX: number, clientY: number) => {
-    const cardW = 288;
-    const cardH = 212;
-    const x = Math.min(window.innerWidth - cardW - 24, Math.max(24, clientX + 44));
-    const preferAbove = clientY > cardH + 96;
-    const y = preferAbove
-      ? Math.max(76, clientY - cardH - 26)
-      : Math.min(window.innerHeight - cardH - 24, clientY + 34);
-    return { x, y };
-  };
-
-  const stepFloat = (now: number) => {
-    const dt = Math.min(0.04, Math.max(0.001, (now - fLast) / 1000));
-    fLast = now;
-    const omega = 12.5;
-    const damp = 2 * omega;
-    velFX += ((targetFX - curFX) * omega * omega - velFX * damp) * dt;
-    velFY += ((targetFY - curFY) * omega * omega - velFY * damp) * dt;
-    curFX += velFX * dt;
-    curFY += velFY * dt;
-    const tilt = Math.max(-7, Math.min(7, velFX * 0.015));
-    floater.style.transform = `translate3d(${curFX.toFixed(1)}px, ${curFY.toFixed(1)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
-
-    if (active || Math.hypot(targetFX - curFX, targetFY - curFY) > 0.3) {
-      fRaf = requestAnimationFrame(stepFloat);
-    } else {
-      fRaf = 0;
-    }
-  };
+  if (!list || !isFinePointer || motionQuery.matches) return;
 
   list.querySelectorAll<HTMLElement>('[data-work-row]').forEach((row) => {
-    row.addEventListener('pointerenter', (e) => {
-      if (nameEl) nameEl.textContent = row.dataset.name || '';
-      if (domainEl) domainEl.textContent = row.dataset.domain || '';
-      if (sloganEl) sloganEl.textContent = row.dataset.slogan || '';
-      if (tagEl) tagEl.textContent = row.dataset.tag || '';
-      if (glowEl) glowEl.style.background = row.dataset.glow || '';
-      const pos = computePos(e.clientX, e.clientY);
-      if (!active) {
-        curFX = pos.x;
-        curFY = pos.y;
-        velFX = 0;
-        velFY = 0;
-      }
-      targetFX = pos.x;
-      targetFY = pos.y;
-      active = true;
-      floater.dataset.visible = 'true';
-      if (!fRaf) {
-        fLast = performance.now();
-        fRaf = requestAnimationFrame(stepFloat);
-      }
-    });
-  });
-
-  list.addEventListener('pointermove', (e) => {
-    if (!active) return;
-    const pos = computePos(e.clientX, e.clientY);
-    targetFX = pos.x;
-    targetFY = pos.y;
-    if (!fRaf) {
-      fLast = performance.now();
-      fRaf = requestAnimationFrame(stepFloat);
-    }
-  });
-
-  list.addEventListener('pointerleave', () => {
-    active = false;
-    floater.dataset.visible = 'false';
+    row.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType === 'touch') return;
+        const rect = row.getBoundingClientRect();
+        row.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
+        row.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
+      },
+      { passive: true }
+    );
   });
 }

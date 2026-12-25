@@ -13,30 +13,30 @@ const act2Words = act2Title.split(' ');
 const act3Title = 'Six live products. One craft.';
 const act3Words = act3Title.split(' ');
 
-const previewVisuals: Record<string, { tag: string; glow: string }> = {
+const workVisuals: Record<string, { tag: string; tint: string }> = {
   unmarky: {
-    tag: 'Writing Tool',
-    glow: 'radial-gradient(circle at 20% 20%, rgba(59,130,246,0.36), transparent 65%)',
+    tag: 'Writing',
+    tint: 'rgba(96, 165, 250, 0.10)',
   },
   viralfacevideo: {
-    tag: 'Video Studio',
-    glow: 'radial-gradient(circle at 80% 25%, rgba(99,102,241,0.38), transparent 65%)',
+    tag: 'Video',
+    tint: 'rgba(129, 140, 248, 0.11)',
   },
   pakki: {
-    tag: 'Market Research',
-    glow: 'radial-gradient(circle at 30% 75%, rgba(20,184,166,0.34), transparent 65%)',
+    tag: 'Research',
+    tint: 'rgba(45, 212, 191, 0.09)',
   },
   giftclawer: {
-    tag: 'Interactive Gift',
-    glow: 'radial-gradient(circle at 75% 70%, rgba(244,63,94,0.32), transparent 65%)',
+    tag: 'Interactive',
+    tint: 'rgba(244, 114, 182, 0.09)',
   },
   'gengar-bark': {
-    tag: 'Team Assistant',
-    glow: 'radial-gradient(circle at 25% 30%, rgba(129,140,248,0.36), transparent 65%)',
+    tag: 'Assistant',
+    tint: 'rgba(167, 139, 250, 0.10)',
   },
   freearcadegame: {
-    tag: 'Web Games',
-    glow: 'radial-gradient(circle at 70% 30%, rgba(245,158,11,0.32), transparent 65%)',
+    tag: 'Games',
+    tint: 'rgba(251, 191, 36, 0.09)',
   },
 };
 ---
@@ -178,57 +178,63 @@ const previewVisuals: Record<string, { tag: string; glow: string }> = {
       </div>
     </section>
 
-    <!-- Obsidian Black Monumental Works Index + Critically-Damped Spring Magnetic Preview Card -->
-    <section id="works" class="obsidian-stage scroll-mt-16 px-5 py-24 sm:px-8 sm:py-32">
-      <div class="mx-auto max-w-[1260px]">
-        <div class="mb-14 flex flex-col justify-between gap-3 sm:flex-row sm:items-baseline">
-          <h2 class="font-display m-0 text-[2.4rem] leading-[1.04] font-medium tracking-[-0.036em] text-white sm:text-[3.75rem]">
+    <!-- Obsidian Architectural Works Directory: Cursor-Lit Specular Hairlines + Focus Spotlight (No Popup) -->
+    <section id="works" class="obsidian-stage relative scroll-mt-16 overflow-hidden px-5 py-24 sm:px-8 sm:py-28">
+      <!-- Whisper-subtle silver-sapphire horizon light echoing the Hero optical glass above -->
+      <div class="obsidian-horizon pointer-events-none absolute inset-x-0 top-0 h-[340px]" aria-hidden="true"></div>
+
+      <div class="relative z-10 mx-auto max-w-[1260px]">
+        <div class="mb-12 flex flex-col justify-between gap-3 sm:flex-row sm:items-baseline">
+          <h2 class="font-display m-0 text-[2.25rem] leading-[1.05] font-medium tracking-[-0.036em] text-white sm:text-[3.35rem]">
             Selected work
           </h2>
-          <p class="m-0 text-[16px] text-[#a1a1aa]">
+          <p class="m-0 text-[15px] text-[#8e8e98]">
             Independent apps and experiments.
           </p>
         </div>
 
-        <ul id="works-list" role="list" class="m-0 list-none p-0">
+        <ul id="works-list" role="list" class="works-directory m-0 list-none p-0">
           {
             PROJECTS.map((project) => {
-              const meta = previewVisuals[project.id] ?? { tag: 'Product', glow: '' };
+              const meta = workVisuals[project.id] ?? { tag: 'Product', tint: 'rgba(147, 197, 253, 0.09)' };
               return (
                 <li
                   data-work-row
-                  data-name={project.name}
-                  data-domain={project.domainLabel}
-                  data-slogan={project.slogan}
-                  data-tag={meta.tag}
-                  data-glow={meta.glow}
-                  class="obsidian-row group"
+                  class="obsidian-row"
+                  style={`--row-tint: ${meta.tint};`}
                 >
-                  <div class="grid items-center gap-3 px-2 py-8 sm:grid-cols-12 sm:gap-6 sm:px-4 sm:py-11">
-                    <div class="sm:col-span-5">
-                      <a
-                        href={project.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                  <a
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="obsidian-row__link group relative grid items-center gap-y-2.5 px-3 py-6 text-inherit no-underline sm:grid-cols-12 sm:gap-x-6 sm:px-5 sm:py-7"
+                  >
+                    <span class="obsidian-row__beam pointer-events-none absolute inset-x-0 top-0 h-px" aria-hidden="true"></span>
+                    <span class="obsidian-row__sheen pointer-events-none absolute inset-0" aria-hidden="true"></span>
+
+                    <div class="relative z-10 flex items-baseline gap-4 sm:col-span-5">
+                      <span class="obsidian-row__tag hidden w-20 shrink-0 font-mono text-[11px] tracking-[0.04em] uppercase sm:inline-block">
+                        {meta.tag}
+                      </span>
+                      <span
                         translate="no"
-                        class="font-display inline-block text-[clamp(1.85rem,3.8vw,3.35rem)] leading-[1.04] font-medium tracking-[-0.035em] text-white no-underline transition-transform duration-400 group-hover:translate-x-2.5 group-hover:text-[#93c5fd]"
+                        class="obsidian-row__name font-display text-[1.5rem] leading-[1.1] tracking-[-0.03em] text-[#f5f5f7] sm:text-[2rem]"
                       >
                         {project.name}
-                      </a>
+                      </span>
                     </div>
-                    <p class="m-0 text-[16px] leading-relaxed text-[#a1a1aa] sm:col-span-4">
+
+                    <p class="obsidian-row__desc relative z-10 m-0 text-[15px] leading-relaxed sm:col-span-4">
                       {project.slogan}
                     </p>
-                    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] sm:col-span-3 sm:justify-end">
-                      <a
-                        href={project.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        translate="no"
-                        class="inline-flex items-center gap-1 font-medium text-[#60a5fa] no-underline hover:underline"
-                      >
+
+                    <div class="relative z-10 flex items-center justify-between gap-3 sm:col-span-3 sm:justify-end">
+                      <span class="obsidian-row__tag font-mono text-[11px] tracking-[0.04em] uppercase sm:hidden">
+                        {meta.tag}
+                      </span>
+                      <span translate="no" class="obsidian-row__pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[12px]">
                         <span>{project.domainLabel}</span>
-                        <svg class="h-3.5 w-3.5 opacity-75 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <svg class="obsidian-row__arrow h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                           <path
                             d="M4.5 11.5 11.5 4.5m0 0H6m5.5 0V10"
                             stroke="currentColor"
@@ -237,34 +243,14 @@ const previewVisuals: Record<string, { tag: string; glow: string }> = {
                             stroke-linejoin="round"
                           />
                         </svg>
-                      </a>
+                      </span>
                     </div>
-                  </div>
+                  </a>
                 </li>
               );
             })
           }
         </ul>
-      </div>
-
-      <!-- Critically-damped spring magnetic preview card (desktop fine pointer only) -->
-      <div
-        id="works-floating-preview"
-        data-visible="false"
-        aria-hidden="true"
-        class="works-floating-preview overflow-hidden rounded-2xl border border-white/15 bg-[#12141b]/92 p-6 text-white shadow-[0_32px_70px_-16px_rgba(0,0,0,0.85)] backdrop-blur-2xl"
-      >
-        <div data-fp-glow class="pointer-events-none absolute inset-0 opacity-90"></div>
-        <div class="relative z-10 flex min-h-[162px] flex-col justify-between">
-          <div class="flex items-center justify-between gap-2">
-            <span data-fp-tag class="font-mono text-[11px] text-[#93c5fd]">Product</span>
-            <span data-fp-domain class="font-mono text-[11px] text-white/55">baobo.me</span>
-          </div>
-          <div>
-            <p data-fp-name class="font-display m-0 text-[1.6rem] font-medium tracking-[-0.03em] text-white"></p>
-            <p data-fp-slogan class="mt-2 mb-0 text-[13px] leading-relaxed text-white/75"></p>
-          </div>
-        </div>
       </div>
     </section>
 
