@@ -1,7 +1,4 @@
-import { initLiquidGlass } from './liquid-glass';
-import { initV1Refract } from './v1-refract';
-import { initV2Keynote } from './v2-keynote';
-import { initV3Monolith } from './v3-monolith';
+import { initFluidKeynote } from './fluid-keynote';
 
 interface TelemetryPayload {
   colo: string;
@@ -500,10 +497,7 @@ function initHeaderScrollState(): void {
 const boot = () => {
   initMotionControls();
   initHeaderScrollState();
-  initLiquidGlass();
-  initV1Refract();
-  initV2Keynote();
-  initV3Monolith();
+  initFluidKeynote();
   initScrollFilamentFallback();
   initCommandPalette();
   initPhotoLightbox();
