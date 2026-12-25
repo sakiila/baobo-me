@@ -253,7 +253,6 @@ export function initFluidKeynote(): void {
 
   const acts = Array.from(track.querySelectorAll<HTMLElement>('[data-keynote-act]'));
   const dots = Array.from(track.querySelectorAll<HTMLElement>('[data-keynote-dot]'));
-  const chargePill = track.querySelector<HTMLElement>('[data-charge-pill]');
 
   const gl = canvas.getContext('webgl2', {
     alpha: false,
@@ -439,18 +438,15 @@ export function initFluidKeynote(): void {
         track.addEventListener('pointerleave', () => {
           targetHover = 0;
           holding = false;
-          if (chargePill) chargePill.dataset.charging = 'false';
         });
 
         track.addEventListener('pointerdown', (e) => {
-          if ((e.target as HTMLElement)?.closest('a, button')) return;
+          if ((e.target as HTMLElement)?.closest('a, button, h1, p')) return;
           holding = true;
-          if (chargePill) chargePill.dataset.charging = 'true';
         });
 
         window.addEventListener('pointerup', () => {
           holding = false;
-          if (chargePill) chargePill.dataset.charging = 'false';
         });
 
         new IntersectionObserver(

@@ -1,14 +1,5 @@
 import { initFluidKeynote } from './fluid-keynote';
 
-interface TelemetryPayload {
-  colo: string;
-  country: string;
-  city: string;
-  httpProtocol: string;
-  tlsVersion: string;
-  runtime: 'cloudflare-edge' | 'local-dev';
-}
-
 interface GithubPayload {
   publicRepos: number;
   totalStars: number;
@@ -129,7 +120,7 @@ function applyPausedState(paused: boolean, notify = true): void {
     const playIcon = btn.querySelector<SVGElement>('[data-icon-play]');
     if (pauseIcon) pauseIcon.style.display = paused ? 'none' : 'block';
     if (playIcon) playIcon.style.display = paused ? 'block' : 'none';
-    btn.setAttribute('aria-label', paused ? 'Play Liquid Glass animation' : 'Pause Liquid Glass animation');
+    btn.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
   });
 
   if (notify) {
@@ -425,7 +416,7 @@ function initCopyButtons(): void {
   });
 }
 
-// --- Quiet single-line Cloudflare Edge telemetry & GitHub pulse ---
+// --- Quiet single-line GitHub activity pulse ---
 function formatRelative(iso: string | null): string {
   if (!iso) return 'Active';
   const days = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000));
@@ -435,26 +426,6 @@ function formatRelative(iso: string | null): string {
   return `Active ${Math.floor(days / 30)}mo ago`;
 }
 
-async function hydrateEdgeStatus(): Promise<void> {
-  const start = performance.now();
-  try {
-    const res = await fetch('/api/telemetry', { headers: { Accept: 'application/json' } });
-    if (!res.ok) return;
-    const data = (await res.json()) as TelemetryPayload;
-    const rtt = Math.max(1, Math.round(performance.now() - start));
-    const place =
-      data.city && data.city !== 'UNKNOWN'
-        ? `${data.city} (${data.colo})`
-        : data.colo;
-    const label = `Served from ${place} in ${rtt}ms`;
-    document.querySelectorAll<HTMLElement>('[data-edge-line]').forEach((el) => {
-      el.textContent = label;
-    });
-  } catch {
-    // Keep clean static default
-  }
-}
-
 async function hydrateGithubLine(): Promise<void> {
   try {
     const res = await fetch('/api/github', { headers: { Accept: 'application/json' } });
@@ -462,7 +433,7 @@ async function hydrateGithubLine(): Promise<void> {
     const data = (await res.json()) as GithubPayload;
     const el = document.querySelector<HTMLElement>('[data-github-line]');
     if (el && data.publicRepos > 0) {
-      el.textContent = `${data.publicRepos} public repositories, ${data.totalStars} stars, ${formatRelative(data.latestPushAt).toLowerCase()}`;
+      el.textContent = `${data.publicRepos} public projects, ${formatRelative(data.latestPushAt).toLowerCase()}`;
     }
   } catch {
     // Keep clean static default
@@ -493,7 +464,6 @@ const boot = () => {
   initCommandPalette();
   initPhotoLightbox();
   initCopyButtons();
-  void hydrateEdgeStatus();
   void hydrateGithubLine();
 };
 

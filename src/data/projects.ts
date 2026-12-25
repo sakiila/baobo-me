@@ -4,8 +4,6 @@ export interface ProjectItem {
   slogan: string;
   url: string;
   domainLabel: string;
-  repoUrl?: string;
-  repoLabel?: string;
   featured?: boolean;
 }
 
@@ -13,7 +11,7 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: 'unmarky',
     name: 'Unmarky',
-    slogan: 'Strip invisible watermarks and humanize AI prose with inline diffs.',
+    slogan: 'Remove invisible text marks and refine writing side by side.',
     url: 'https://unmarky.com',
     domainLabel: 'unmarky.com',
     featured: true,
@@ -21,17 +19,15 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: 'viralfacevideo',
     name: 'ViralFaceVideo',
-    slogan: 'Turn photos into short-form videos, backed by the open-source ShrimpReel stack.',
+    slogan: 'Turn still portraits into expressive short-form videos.',
     url: 'https://viralfacevideo.com',
     domainLabel: 'viralfacevideo.com',
-    repoUrl: 'https://github.com/sakiila/shrimpreel',
-    repoLabel: 'ShrimpReel source',
     featured: true,
   },
   {
     id: 'pakki',
     name: 'Pakki',
-    slogan: 'Cited buyer intelligence for flexible packaging suppliers.',
+    slogan: 'Buyer research and supplier insights for flexible packaging.',
     url: 'https://pakki.ai',
     domainLabel: 'pakki.ai',
   },
@@ -45,16 +41,14 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: 'gengar-bark',
     name: 'Gengar Bark',
-    slogan: 'Conversational AI summaries and scheduling inside Slack.',
+    slogan: 'Smart summaries and effortless scheduling inside Slack.',
     url: 'https://pearl.baobo.me',
     domainLabel: 'pearl.baobo.me',
-    repoUrl: 'https://github.com/sakiila/gengar-bark-next',
-    repoLabel: 'GitHub',
   },
   {
     id: 'freearcadegame',
     name: 'Free Arcade Game',
-    slogan: 'Zero-download browser classics and quick puzzles.',
+    slogan: 'Instant browser classics and quick daily puzzles.',
     url: 'https://freearcadegame.com',
     domainLabel: 'freearcadegame.com',
   },
