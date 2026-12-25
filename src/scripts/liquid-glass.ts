@@ -37,47 +37,47 @@ float sdTorus(vec3 p, vec2 t) {
 }
 
 float mapScene(vec3 p) {
-  float t = uTime * 0.50;
+  float t = uTime * 0.44;
 
   vec3 q = p;
-  q.xz *= rot2(t * 0.32 + (uPointer.x - 0.5) * 0.72 * uHover);
-  q.yz *= rot2(0.56 + sin(t * 0.42) * 0.16 - (uPointer.y - 0.5) * 0.48 * uHover);
-  q.xy *= rot2(0.26 + cos(t * 0.30) * 0.10);
+  q.xz *= rot2(t * 0.28 + (uPointer.x - 0.5) * 0.65 * uHover);
+  q.yz *= rot2(0.54 + sin(t * 0.38) * 0.14 - (uPointer.y - 0.5) * 0.44 * uHover);
+  q.xy *= rot2(0.24 + cos(t * 0.28) * 0.08);
 
   float angle = atan(q.z, q.x);
-  float wave = 0.036 * sin(angle * 3.0 - t * 1.85) + 0.022 * cos(angle * 5.0 + t * 1.25);
-  float majorR = 0.74 + 0.038 * sin(angle * 2.0 + t * 1.1);
-  float minorR = 0.27 + wave;
+  float wave = 0.032 * sin(angle * 3.0 - t * 1.7) + 0.020 * cos(angle * 5.0 + t * 1.15);
+  float majorR = 0.72 + 0.032 * sin(angle * 2.0 + t * 0.95);
+  float minorR = 0.265 + wave;
 
   float ring = sdTorus(q, vec2(majorR, minorR));
 
-  // Inner floating liquid crystal core
+  // Inner floating optical core
   vec3 corePos = vec3(
-    sin(t * 0.82) * 0.17,
-    cos(t * 0.70) * 0.14,
-    sin(t * 0.62 + 1.2) * 0.15
+    sin(t * 0.75) * 0.15,
+    cos(t * 0.64) * 0.13,
+    sin(t * 0.58 + 1.2) * 0.14
   );
-  float innerOrb = length(q - corePos) - 0.25;
+  float innerOrb = length(q - corePos) - 0.24;
 
-  // Orbiting droplet merging seamlessly near the bevel
+  // Satellite glass bead subtly coalescing near the outer curve
   vec3 satPos = vec3(
-    cos(t * 0.92) * 0.95,
-    sin(t * 1.12) * 0.34,
-    sin(t * 0.92) * 0.68
+    cos(t * 0.85) * 0.92,
+    sin(t * 1.02) * 0.30,
+    sin(t * 0.85) * 0.64
   );
-  float satellite = length(q - satPos) - 0.16;
+  float satellite = length(q - satPos) - 0.145;
 
   // Cursor-attracted optical droplet
   vec3 cursorPos = vec3(
-    (uPointer.x - 0.5) * 1.95,
-    (uPointer.y - 0.5) * 1.15,
+    (uPointer.x - 0.5) * 1.85,
+    (uPointer.y - 0.5) * 1.25,
     0.25
   );
-  float cursorR = mix(0.001, 0.185, uHover);
+  float cursorR = mix(0.001, 0.175, uHover);
 
   float d = smin(ring, innerOrb, 0.24);
   d = smin(d, satellite, 0.28);
-  d = smin(d, length(p - cursorPos) - cursorR, 0.30 * max(uHover, 0.12));
+  d = smin(d, length(p - cursorPos) - cursorR, 0.28 * max(uHover, 0.12));
 
   return d;
 }
@@ -92,41 +92,38 @@ vec3 calcNormal(vec3 p) {
   );
 }
 
-// Commercial glass photography light dome with crisp negative-fill flags & Apple chromatic silks
+// Restrained titanium-silver & optical-cobalt studio light dome (cohesive with pure ceramic page)
 vec3 sampleStudioEnv(vec3 dir) {
   vec3 d = normalize(dir);
   float up = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);
 
-  vec3 col = mix(vec3(0.84, 0.87, 0.94), vec3(1.0), smoothstep(0.16, 0.85, up));
+  vec3 col = mix(vec3(0.84, 0.86, 0.90), vec3(1.0), smoothstep(0.16, 0.85, up));
 
-  // Negative-fill flags give glass sharp, sculptural dark contours against pure white
-  float flagLeft = smoothstep(0.66, 0.95, dot(d, normalize(vec3(-0.92, -0.18, -0.35))));
+  // Crisp negative-fill flags sculpt authentic glass edge weight against pure white
+  float flagLeft = smoothstep(0.64, 0.95, dot(d, normalize(vec3(-0.92, -0.18, -0.35))));
   float flagBottom = smoothstep(0.55, 0.92, -d.y);
-  float flagBand = exp(-pow((d.y + 0.08) * 6.8, 2.0)) * smoothstep(-0.2, 0.7, -d.z);
-  col = mix(col, vec3(0.14, 0.18, 0.28), flagLeft * 0.65);
-  col = mix(col, vec3(0.22, 0.26, 0.37), flagBottom * 0.50);
-  col = mix(col, vec3(0.12, 0.16, 0.26), flagBand * 0.58);
+  float flagBand = exp(-pow((d.y + 0.08) * 7.0, 2.0)) * smoothstep(-0.2, 0.7, -d.z);
+  col = mix(col, vec3(0.10, 0.12, 0.17), flagLeft * 0.72);
+  col = mix(col, vec3(0.18, 0.20, 0.26), flagBottom * 0.54);
+  col = mix(col, vec3(0.09, 0.11, 0.16), flagBand * 0.62);
 
-  // Chromatic silk bounce panels
-  vec3 cobalt = vec3(0.04, 0.48, 0.98);
-  vec3 violet = vec3(0.48, 0.32, 0.98);
-  vec3 coral = vec3(0.98, 0.36, 0.62);
-  vec3 cyan = vec3(0.10, 0.80, 0.95);
+  // Subtle optical glass refraction accents (refined cobalt & cool ice, no loud candy purple)
+  vec3 cobalt = vec3(0.04, 0.42, 0.92);
+  vec3 ice = vec3(0.45, 0.76, 0.98);
+  vec3 silverSlate = vec3(0.52, 0.58, 0.72);
 
-  float wCobalt = pow(max(0.0, dot(d, normalize(vec3(-0.78, 0.42, 0.46)))), 3.0);
-  float wViolet = pow(max(0.0, dot(d, normalize(vec3(0.74, 0.46, 0.48)))), 3.0);
-  float wCoral = pow(max(0.0, dot(d, normalize(vec3(0.76, -0.32, 0.56)))), 3.4);
-  float wCyan = pow(max(0.0, dot(d, normalize(vec3(-0.62, -0.44, 0.64)))), 3.2);
+  float wCobalt = pow(max(0.0, dot(d, normalize(vec3(-0.78, 0.42, 0.46)))), 3.4);
+  float wIce = pow(max(0.0, dot(d, normalize(vec3(0.74, 0.46, 0.48)))), 3.4);
+  float wSlate = pow(max(0.0, dot(d, normalize(vec3(-0.62, -0.44, 0.64)))), 3.2);
 
-  col = mix(col, cobalt, wCobalt * 0.78);
-  col = mix(col, violet, wViolet * 0.74);
-  col = mix(col, coral, wCoral * 0.54);
-  col = mix(col, cyan, wCyan * 0.62);
+  col = mix(col, cobalt, wCobalt * 0.68);
+  col = mix(col, ice, wIce * 0.55);
+  col = mix(col, silverSlate, wSlate * 0.45);
 
-  // Sleek curved studio strip lights
+  // Architectural curved studio strip lights
   float stripTop = smoothstep(0.92, 0.992, 1.0 - abs(d.y - 0.62)) * smoothstep(-0.1, 0.75, d.z + 0.35);
   float stripEdge = smoothstep(0.94, 0.995, 1.0 - abs(d.x - 0.58 * d.y - 0.15)) * smoothstep(0.1, 0.85, d.y + 0.35);
-  col += vec3(1.0) * (stripTop * 0.88 + stripEdge * 0.48);
+  col += vec3(1.0) * (stripTop * 0.90 + stripEdge * 0.50);
 
   return col;
 }
@@ -136,37 +133,29 @@ void main() {
   float aspect = uResolution.x / max(uResolution.y, 1.0);
   vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
 
-  // Adaptive pullback on narrow mobile viewports so the floating form never clips
-  float mobileScale = clamp(1.0 / max(aspect, 0.56), 1.0, 1.48);
-  vec2 camP = p * mobileScale;
+  float fitScale = clamp(1.0 / max(aspect, 0.62), 1.0, 1.42);
+  vec2 camP = p * fitScale;
 
-  // Seamless pure #ffffff backdrop — canvas boundaries are 100% invisible
   vec3 pureWhite = vec3(1.0);
   vec3 bg = pureWhite;
 
-  // Soft edge mask guarantees outer perimeter returns strictly to #ffffff
-  float edgeFadeX = smoothstep(0.0, 0.22, uv.x) * smoothstep(1.0, 0.78, uv.x);
-  float edgeFadeY = smoothstep(0.0, 0.18, uv.y) * smoothstep(1.0, 0.82, uv.y);
+  // Strictly feather outer 18% to pure #ffffff so canvas edges are completely invisible
+  float edgeFadeX = smoothstep(0.0, 0.18, uv.x) * smoothstep(1.0, 0.82, uv.x);
+  float edgeFadeY = smoothstep(0.0, 0.16, uv.y) * smoothstep(1.0, 0.84, uv.y);
   float stageMask = edgeFadeX * edgeFadeY;
 
-  // Delicate ambient halo tightly nestled around the floating crystal
-  float haloBlue = exp(-dot(camP - vec2(-0.24, 0.08), camP - vec2(-0.24, 0.08)) * 3.6);
-  float haloViolet = exp(-dot(camP - vec2(0.26, -0.02), camP - vec2(0.26, -0.02)) * 3.8);
-  bg = mix(bg, vec3(0.91, 0.955, 1.0), haloBlue * 0.55 * stageMask);
-  bg = mix(bg, vec3(0.945, 0.92, 1.0), haloViolet * 0.48 * stageMask);
+  // Soft sculptural ground shadow & whisper-faint optical caustic
+  vec2 shadowUv = camP - vec2((uPointer.x - 0.5) * 0.06 * uHover, -0.50);
+  float shDist = length(shadowUv * vec2(0.95, 4.4));
+  float shadow = exp(-shDist * shDist * 5.2) * stageMask;
+  bg -= vec3(0.075, 0.080, 0.095) * shadow * 0.54;
+  bg += vec3(0.06, 0.36, 0.85) * exp(-shDist * shDist * 14.0) * 0.06 * stageMask;
 
-  // Airy floating ground shadow + subtle sky-blue caustic beneath the sculpture
-  vec2 shadowUv = camP - vec2((uPointer.x - 0.5) * 0.08 * uHover, -0.49);
-  float shDist = length(shadowUv * vec2(0.96, 4.2));
-  float shadow = exp(-shDist * shDist * 4.8) * stageMask;
-  bg -= vec3(0.085, 0.095, 0.135) * shadow * 0.52;
-  bg += vec3(0.10, 0.46, 0.96) * exp(-shDist * shDist * 13.0) * 0.09 * stageMask;
-
-  vec3 ro = vec3(0.0, 0.02, 4.35);
+  vec3 ro = vec3(0.0, 0.02, 4.25);
   vec3 rd = normalize(vec3(camP, -1.95));
 
   float b = dot(ro, rd);
-  float c = dot(ro, ro) - 1.55 * 1.55;
+  float c = dot(ro, ro) - 1.52 * 1.52;
   float h = b * b - c;
 
   vec3 col = bg;
@@ -194,13 +183,13 @@ void main() {
       vec3 v = -rd;
       float ndotv = clamp(dot(n, v), 0.0, 1.0);
 
-      float fresnel = 0.06 + 0.94 * pow(1.0 - ndotv, 3.4);
-      float rim = pow(1.0 - ndotv, 4.5);
+      float fresnel = 0.08 + 0.92 * pow(1.0 - ndotv, 3.2);
+      float rim = pow(1.0 - ndotv, 4.8);
 
-      // RGB chromatic dispersion through thick optical crystal
-      vec3 refrR = refract(rd, n, 1.0 / 1.38);
+      // Physical RGB chromatic dispersion (subtle, lens-grade, not neon)
+      vec3 refrR = refract(rd, n, 1.0 / 1.40);
       vec3 refrG = refract(rd, n, 1.0 / 1.48);
-      vec3 refrB = refract(rd, n, 1.0 / 1.60);
+      vec3 refrB = refract(rd, n, 1.0 / 1.57);
 
       vec3 refrCol = vec3(
         sampleStudioEnv(refrR).r,
@@ -211,27 +200,30 @@ void main() {
       vec3 reflDir = reflect(rd, n);
       vec3 reflCol = sampleStudioEnv(reflDir);
 
-      vec3 glassDepthTint = mix(vec3(0.93, 0.96, 1.0), vec3(0.70, 0.79, 0.96), pow(1.0 - ndotv, 1.35));
-      vec3 glassCol = mix(refrCol * glassDepthTint, reflCol, fresnel * 0.78);
+      vec3 glassDepthTint = mix(vec3(0.95, 0.96, 0.99), vec3(0.76, 0.81, 0.90), pow(1.0 - ndotv, 1.35));
+      vec3 glassCol = mix(refrCol * glassDepthTint, reflCol, fresnel * 0.80);
 
-      // Thin-film iridescent prism rim
-      float phase = (1.0 - ndotv) * 5.6 + dot(n, vec3(0.6, 0.5, 0.3)) * 2.6 + uTime * 0.4;
+      // Restrained thin-film lens coating sheen along grazing curve
+      float phase = (1.0 - ndotv) * 5.2 + dot(n, vec3(0.6, 0.5, 0.3)) * 2.4 + uTime * 0.35;
       vec3 prism = 0.55 + 0.45 * cos(phase + vec3(0.0, 2.094, 4.188));
-      glassCol = mix(glassCol, glassCol * 0.84 + prism * 0.58, rim * 0.54);
+      glassCol = mix(glassCol, glassCol * 0.88 + prism * 0.38, rim * 0.42);
 
       vec3 keyDir = normalize(vec3(-0.42, 0.82, 0.58));
-      float specTight = pow(max(0.0, dot(n, normalize(keyDir + v))), 220.0);
+      float specTight = pow(max(0.0, dot(n, normalize(keyDir + v))), 230.0);
       vec3 rimKey = normalize(vec3(0.75, 0.45, 0.35));
-      float specRim = pow(max(0.0, dot(n, normalize(rimKey + v))), 160.0);
-      glassCol += vec3(1.0) * (specTight * 0.96 + specRim * 0.45);
+      float specRim = pow(max(0.0, dot(n, normalize(rimKey + v))), 170.0);
+      glassCol += vec3(1.0) * (specTight * 0.96 + specRim * 0.44);
 
       float edgeAA = smoothstep(0.0, 0.11, ndotv);
       col = mix(bg, glassCol, edgeAA);
     }
   }
 
-  // Final guarantee that the very outer frame edge blends seamlessly to #ffffff
-  col = mix(pureWhite, clamp(col, 0.0, 1.0), smoothstep(0.0, 0.04, uv.x) * smoothstep(1.0, 0.96, uv.x) * smoothstep(0.0, 0.04, uv.y) * smoothstep(1.0, 0.96, uv.y));
+  col = mix(
+    pureWhite,
+    clamp(col, 0.0, 1.0),
+    smoothstep(0.0, 0.04, uv.x) * smoothstep(1.0, 0.96, uv.x) * smoothstep(0.0, 0.04, uv.y) * smoothstep(1.0, 0.96, uv.y)
+  );
   fragColor = vec4(col, 1.0);
 }
 `;
@@ -239,6 +231,7 @@ void main() {
 export function initLiquidGlass(): void {
   const canvas = document.getElementById('liquid-glass-canvas') as HTMLCanvasElement | null;
   const stage = document.getElementById('liquid-glass-stage');
+  const heroRegion = document.getElementById('top');
   if (!canvas || !stage) return;
 
   const gl = canvas.getContext('webgl2', {
@@ -330,16 +323,18 @@ export function initLiquidGlass(): void {
   let smoothY = 0.5;
   let targetHover = 0.0;
   let smoothHover = 0.0;
-  let elapsed = 2.4;
+  let elapsed = 2.6;
   let lastTs = performance.now();
   let rafId = 0;
 
-  stage.addEventListener('pointerenter', () => {
+  const trackTarget = heroRegion ?? stage;
+
+  trackTarget.addEventListener('pointerenter', () => {
     stageRect = stage.getBoundingClientRect();
     targetHover = 1.0;
   });
 
-  stage.addEventListener('pointermove', (e) => {
+  trackTarget.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
     targetX = Math.min(1, Math.max(0, (e.clientX - stageRect.left) / Math.max(1, stageRect.width)));
     targetY = 1.0 - Math.min(1, Math.max(0, (e.clientY - stageRect.top) / Math.max(1, stageRect.height)));
@@ -347,7 +342,7 @@ export function initLiquidGlass(): void {
     if (paused) renderOnce();
   });
 
-  stage.addEventListener('pointerleave', () => {
+  trackTarget.addEventListener('pointerleave', () => {
     targetHover = 0.0;
     targetX = 0.5;
     targetY = 0.5;
@@ -373,10 +368,10 @@ export function initLiquidGlass(): void {
     lastTs = now;
     elapsed += dt;
 
-    const ease = 1 - Math.exp(-dt * 5.0);
+    const ease = 1 - Math.exp(-dt * 4.8);
     smoothX += (targetX - smoothX) * ease;
     smoothY += (targetY - smoothY) * ease;
-    smoothHover += (targetHover - smoothHover) * (1 - Math.exp(-dt * 3.8));
+    smoothHover += (targetHover - smoothHover) * (1 - Math.exp(-dt * 3.6));
 
     drawFrame();
 

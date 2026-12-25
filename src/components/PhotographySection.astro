@@ -4,15 +4,13 @@ import { PHOTOS } from '../data/photos';
 
 const serializedPhotos = PHOTOS.map((p) => ({
   id: p.id,
-  frameNumber: p.frameNumber,
   title: p.title,
   location: p.location,
   year: p.year,
   exif: p.exif,
   imageSrc: p.image?.src,
   alt: p.alt,
-  plateGradient: p.plateGradient,
-  plateAccent: p.plateAccent,
+  toneGradient: p.toneGradient,
 }));
 
 const spanClass = {
@@ -24,26 +22,26 @@ const spanClass = {
 
 <section id="photography" class="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24">
   <div class="mx-auto max-w-[1160px]">
-    <div class="mb-10 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-      <h2 class="font-display m-0 text-[2.4rem] leading-[1.02] font-semibold tracking-[-0.045em] text-[var(--ink-primary)] sm:text-[3.4rem]">
-        Quiet <span class="editorial-italic text-[1.1em] font-normal">Frames</span><span class="index-sup">04</span>
+    <div class="mb-10 flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
+      <h2 class="font-display m-0 text-[2rem] leading-[1.08] font-medium tracking-[-0.035em] text-[var(--ink-primary)] sm:text-[2.75rem]">
+        Photography
       </h2>
-      <p class="m-0 text-[14px] text-[var(--ink-muted)]">
-        Selected photography &amp; light studies.
+      <p class="m-0 text-[15px] text-[var(--ink-secondary)]">
+        Selected frames, delivered from the edge.
       </p>
     </div>
 
     <div class="grid gap-6 md:grid-cols-12">
       {
         PHOTOS.map((photo, index) => (
-          <figure class:list={['reveal-on-scroll m-0 flex flex-col', spanClass[photo.aspect]]}>
+          <figure class:list={['m-0 flex flex-col', spanClass[photo.aspect]]}>
             <button
               type="button"
               data-photo-trigger={index}
               class="group block w-full cursor-pointer border-0 bg-transparent p-0 text-left"
-              aria-label={`View ${photo.title} in EXIF lightbox`}
+              aria-label={`Open ${photo.title} in lightbox`}
             >
-              <div class="borderless-field relative h-64 w-full rounded-[1.25rem] sm:h-76 lg:h-84">
+              <div class="relative h-64 w-full overflow-hidden rounded-2xl sm:h-76 lg:h-84">
                 {photo.image ? (
                   <Picture
                     src={photo.image}
@@ -53,40 +51,39 @@ const spanClass = {
                     sizes="(max-width: 768px) 100vw, 50vw"
                     loading="lazy"
                     decoding="async"
-                    class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                    class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.025]"
                   />
                 ) : (
                   <div
-                    class="relative flex h-full w-full items-center justify-center overflow-hidden"
-                    style={`background: ${photo.plateGradient};`}
+                    class="relative flex h-full w-full items-end justify-between p-5 transition-transform duration-500 group-hover:scale-[1.015]"
+                    style={`background: ${photo.toneGradient};`}
                   >
+                    <!-- Whisper-subtle single optical aperture arc matching the hero material -->
                     <svg
-                      class="h-full w-full opacity-55 transition-transform duration-700 group-hover:scale-105"
+                      class="pointer-events-none absolute inset-0 h-full w-full opacity-50"
                       viewBox="0 0 640 400"
                       preserveAspectRatio="xMidYMid slice"
                       fill="none"
                       aria-hidden="true"
                     >
-                      <circle cx="320" cy="200" r="118" stroke="#141416" stroke-opacity="0.08" stroke-width="1" />
-                      <circle cx="320" cy="200" r="68" stroke="#141416" stroke-opacity="0.11" stroke-width="1" stroke-dasharray="3 6" />
-                      <circle cx="320" cy="200" r="22" fill="#ffffff" fill-opacity="0.65" />
-                      <path d="M314 200h12M320 194v12" stroke={photo.plateAccent} stroke-opacity="0.7" stroke-width="1.2" />
+                      <circle cx="320" cy="200" r="112" stroke="#111113" stroke-opacity="0.065" stroke-width="1" />
+                      <circle cx="320" cy="200" r="44" stroke="#111113" stroke-opacity="0.05" stroke-width="1" />
                     </svg>
-                    <span class="liquid-glass absolute right-4 bottom-4 rounded-full px-3 py-1 font-mono text-[11px] text-[var(--ink-secondary)]">
-                      {photo.exif.lens} · {photo.exif.aperture}
+                    <span class="relative z-10 text-[12px] text-[var(--ink-muted)]">
+                      Plate reserved
+                    </span>
+                    <span class="relative z-10 font-mono text-[12px] text-[var(--ink-secondary)] tabular">
+                      {photo.exif.lens}, {photo.exif.aperture}
                     </span>
                   </div>
                 )}
               </div>
 
               <figcaption class="mt-3 flex items-baseline justify-between gap-2 px-0.5">
-                <span class="flex items-baseline gap-2.5">
-                  <span class="font-mono text-[11px] text-[var(--ink-muted)] tabular">{photo.frameNumber}</span>
-                  <span class="font-display text-[15px] font-medium tracking-[-0.02em] text-[var(--ink-primary)] transition-colors group-hover:text-[var(--apple-link)]">
-                    {photo.title}
-                  </span>
+                <span class="font-display text-[15px] font-medium tracking-[-0.015em] text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent)]">
+                  {photo.title}
                 </span>
-                <span class="text-[12px] text-[var(--ink-muted)]">
+                <span class="text-[13px] text-[var(--ink-muted)]">
                   {photo.location}
                 </span>
               </figcaption>

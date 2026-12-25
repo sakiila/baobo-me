@@ -332,7 +332,6 @@ function initCommandPalette(): void {
 // --- Photography EXIF Lightbox (<dialog>) ---
 interface PhotoMeta {
   id: string;
-  frameNumber: string;
   title: string;
   location: string;
   year: string;
@@ -344,8 +343,7 @@ interface PhotoMeta {
   };
   imageSrc?: string;
   alt: string;
-  plateGradient: string;
-  plateAccent: string;
+  toneGradient: string;
 }
 
 function initPhotoLightbox(): void {
@@ -376,12 +374,12 @@ function initPhotoLightbox(): void {
     if (!item) return;
 
     if (titleEl) titleEl.textContent = item.title;
-    if (metaEl) metaEl.textContent = `${item.location} · ${item.year}`;
+    if (metaEl) metaEl.textContent = `${item.location}, ${item.year}`;
     if (counterEl) {
-      counterEl.textContent = `${item.frameNumber} / ${String(photos.length).padStart(2, '0')}`;
+      counterEl.textContent = `${currentIndex + 1} / ${photos.length}`;
     }
     if (exifEl) {
-      exifEl.textContent = `${item.exif.lens} · ${item.exif.aperture} · ${item.exif.shutter} · ${item.exif.iso}`;
+      exifEl.textContent = `${item.exif.lens}, ${item.exif.aperture}, ${item.exif.shutter}, ${item.exif.iso}`;
     }
 
     if (item.imageSrc && imgEl && plateEl) {
@@ -392,8 +390,7 @@ function initPhotoLightbox(): void {
     } else if (plateEl && imgEl) {
       imgEl.hidden = true;
       plateEl.hidden = false;
-      plateEl.style.background = item.plateGradient;
-      plateEl.style.setProperty('--plate-accent', item.plateAccent);
+      plateEl.style.background = item.toneGradient;
     }
   };
 
@@ -454,10 +451,11 @@ async function hydrateEdgeStatus(): Promise<void> {
     if (!res.ok) return;
     const data = (await res.json()) as TelemetryPayload;
     const rtt = Math.max(1, Math.round(performance.now() - start));
-    const label =
-      data.runtime === 'cloudflare-edge'
-        ? `Cloudflare Edge · ${data.colo} · ${rtt}ms`
-        : `Cloudflare Edge · ${data.colo} · ${rtt}ms`;
+    const place =
+      data.city && data.city !== 'UNKNOWN'
+        ? `${data.city} (${data.colo})`
+        : data.colo;
+    const label = `Served from ${place} in ${rtt}ms`;
     document.querySelectorAll<HTMLElement>('[data-edge-line]').forEach((el) => {
       el.textContent = label;
     });
@@ -473,7 +471,7 @@ async function hydrateGithubLine(): Promise<void> {
     const data = (await res.json()) as GithubPayload;
     const el = document.querySelector<HTMLElement>('[data-github-line]');
     if (el && data.publicRepos > 0) {
-      el.textContent = `${data.publicRepos} public repos · ${data.totalStars} stars · ${formatRelative(data.latestPushAt)}`;
+      el.textContent = `${data.publicRepos} public repositories, ${data.totalStars} stars, ${formatRelative(data.latestPushAt).toLowerCase()}`;
     }
   } catch {
     // Keep clean static default

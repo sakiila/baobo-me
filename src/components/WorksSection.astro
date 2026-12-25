@@ -1,41 +1,145 @@
 ---
 import { PROJECTS } from '../data/projects';
-import ProjectCard from './ProjectCard.astro';
 
-const layoutConfig = [
-  { span: 'md:col-span-12', horizontal: true },
-  { span: 'md:col-span-7', horizontal: false },
-  { span: 'md:col-span-5', horizontal: false },
-  { span: 'md:col-span-5', horizontal: false },
-  { span: 'md:col-span-7', horizontal: false },
-  { span: 'md:col-span-12', horizontal: true },
-];
+const featuredProjects = PROJECTS.filter((p) => p.featured);
+const indexProjects = PROJECTS.filter((p) => !p.featured);
 ---
 
 <section id="works" class="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24">
   <div class="mx-auto max-w-[1160px]">
-    <div class="mb-10 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-      <h2 class="font-display m-0 text-[2.4rem] leading-[1.02] font-semibold tracking-[-0.045em] text-[var(--ink-primary)] sm:text-[3.4rem]">
-        Selected <span class="editorial-italic text-[1.1em] font-normal">Works</span><span class="index-sup">06</span>
+    <div class="mb-10 flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
+      <h2 class="font-display m-0 text-[2rem] leading-[1.08] font-medium tracking-[-0.035em] text-[var(--ink-primary)] sm:text-[2.75rem]">
+        Selected work
       </h2>
-      <p class="m-0 text-[14px] text-[var(--ink-muted)]">
-        Independent software on the edge.
+      <p class="m-0 text-[15px] text-[var(--ink-secondary)]">
+        Independent software running on Cloudflare Workers.
       </p>
     </div>
 
-    <div class="grid gap-5 md:grid-cols-12">
+    <!-- Two cohesive monochrome ceramic showcase plates (zero toy illustrations, zero candy hues) -->
+    <div class="grid gap-5 lg:grid-cols-2">
       {
-        PROJECTS.map((project, idx) => {
-          const cfg = layoutConfig[idx] ?? { span: 'md:col-span-6', horizontal: false };
-          return (
-            <ProjectCard
-              project={project}
-              spanClass={cfg.span}
-              horizontal={cfg.horizontal}
-            />
-          );
-        })
+        featuredProjects.map((project) => (
+          <article class="ceramic-surface group flex min-h-[340px] flex-col justify-between p-8 sm:min-h-[380px] sm:p-10">
+            <div>
+              <h3 translate="no" class="font-display m-0 text-[1.85rem] leading-[1.1] font-medium tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[2.15rem]">
+                {project.name}
+              </h3>
+              <p class="mt-3 mb-0 max-w-[38ch] text-[1rem] leading-[1.55] text-[var(--ink-secondary)]">
+                {project.slogan}
+              </p>
+            </div>
+
+            <!-- Quiet typographic/structural signature instead of cheap fake-UI illustrations -->
+            <div class="my-8" aria-hidden="true">
+              {project.id === 'unmarky' && (
+                <div class="rounded-xl bg-white/85 px-5 py-4 shadow-[0_8px_24px_-16px_rgba(17,17,19,0.12)]">
+                  <p class="m-0 font-mono text-[12px] tracking-tight text-[var(--ink-muted)]">
+                    <span class="rounded bg-black/[0.06] px-1 text-[var(--ink-secondary)]">U+200B</span>
+                    {' '}invisible marks stripped locally
+                  </p>
+                  <div class="my-3 h-px w-full bg-[var(--hairline)]" />
+                  <p class="m-0 text-[14px] leading-snug text-[var(--ink-primary)]">
+                    Clean prose, preserved terms, transparent inline diffs.
+                  </p>
+                </div>
+              )}
+
+              {project.id === 'viralfacevideo' && (
+                <div class="grid grid-cols-3 gap-3">
+                  <div class="aspect-[4/5] rounded-xl bg-white/75 p-3 shadow-[0_8px_24px_-18px_rgba(17,17,19,0.14)] flex flex-col justify-between">
+                    <span class="font-mono text-[10px] text-[var(--ink-muted)] tabular">9:16</span>
+                    <span class="h-1.5 w-2/3 rounded-full bg-black/[0.09]" />
+                  </div>
+                  <div class="aspect-[4/5] rounded-xl bg-white p-3 shadow-[0_14px_30px_-16px_rgba(17,17,19,0.18)] flex flex-col justify-between">
+                    <span class="font-mono text-[10px] text-[var(--accent)] tabular">HD</span>
+                    <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--ink-primary)] text-white">
+                      <svg class="ml-0.5 h-2.5 w-2.5" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M5 3.3c0-.5.55-.82.98-.56l7.2 4.7a.65.65 0 0 1 0 1.12l-7.2 4.7A.65.65 0 0 1 5 12.7V3.3Z" />
+                      </svg>
+                    </span>
+                  </div>
+                  <div class="aspect-[4/5] rounded-xl bg-white/75 p-3 shadow-[0_8px_24px_-18px_rgba(17,17,19,0.14)] flex flex-col justify-between">
+                    <span class="font-mono text-[10px] text-[var(--ink-muted)] tabular">EDGE</span>
+                    <span class="h-1.5 w-1/2 rounded-full bg-black/[0.09]" />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-6 text-[15px]">
+              <a
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                translate="no"
+                class="tap-target inline-flex items-center font-medium text-[var(--accent)] no-underline hover:underline"
+              >
+                {project.domainLabel}
+              </a>
+              {project.repoUrl && project.repoLabel && (
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="tap-target inline-flex items-center font-normal text-[var(--ink-secondary)] no-underline hover:text-[var(--ink-primary)] hover:underline"
+                >
+                  {project.repoLabel}
+                </a>
+              )}
+            </div>
+          </article>
+        ))
       }
     </div>
+
+    <!-- Borderless Swiss hairline index for remaining four products (deliberate scale shift) -->
+    <ul role="list" class="m-0 mt-12 list-none p-0">
+      {
+        indexProjects.map((project) => (
+          <li class="work-row">
+            <div class="grid items-baseline gap-2 px-3 py-6 sm:grid-cols-12 sm:gap-6 sm:px-4">
+              <div class="sm:col-span-4">
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  translate="no"
+                  class="font-display text-[1.25rem] font-medium tracking-[-0.025em] text-[var(--ink-primary)] no-underline transition-colors hover:text-[var(--accent)] sm:text-[1.375rem]"
+                >
+                  {project.name}
+                </a>
+              </div>
+
+              <p class="m-0 text-[15px] leading-relaxed text-[var(--ink-secondary)] sm:col-span-5">
+                {project.slogan}
+              </p>
+
+              <div class="flex flex-wrap items-center gap-4 text-[14px] sm:col-span-3 sm:justify-end">
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  translate="no"
+                  class="font-medium text-[var(--accent)] no-underline hover:underline"
+                >
+                  {project.domainLabel}
+                </a>
+                {project.repoUrl && project.repoLabel && (
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-[var(--ink-muted)] no-underline hover:text-[var(--ink-primary)] hover:underline"
+                  >
+                    {project.repoLabel}
+                  </a>
+                )}
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
   </div>
 </section>

@@ -8,7 +8,6 @@ import type { ImageMetadata } from 'astro';
 
 export interface PhotoStudy {
   id: string;
-  frameNumber: string;
   title: string;
   location: string;
   year: string;
@@ -21,15 +20,13 @@ export interface PhotoStudy {
   };
   image?: ImageMetadata;
   alt: string;
-  /** Light, serene Apple gallery plate palette used until real photos are attached */
-  plateGradient: string;
-  plateAccent: string;
+  /** Cohesive monochrome silver-glass tone matching the hero optical world */
+  toneGradient: string;
 }
 
 export const PHOTOS: PhotoStudy[] = [
   {
     id: 'frame-01',
-    frameNumber: '01',
     title: 'Morning Mist',
     location: 'Coastal Horizon',
     year: '2026',
@@ -40,13 +37,11 @@ export const PHOTOS: PhotoStudy[] = [
       shutter: '1/500s',
       iso: 'ISO 100',
     },
-    alt: 'Serene light optical frame 01 awaiting curated photography',
-    plateGradient: 'linear-gradient(135deg, #eef5fc 0%, #dceaf9 52%, #e8e5fb 100%)',
-    plateAccent: '#0071e3',
+    alt: 'Optical study 1 awaiting curated photograph',
+    toneGradient: 'linear-gradient(135deg, #f3f5f8 0%, #e7ecf3 55%, #f4f5f7 100%)',
   },
   {
     id: 'frame-02',
-    frameNumber: '02',
     title: 'Architectural Glass',
     location: 'Urban Geometry',
     year: '2026',
@@ -57,15 +52,13 @@ export const PHOTOS: PhotoStudy[] = [
       shutter: '1/1000s',
       iso: 'ISO 100',
     },
-    alt: 'Serene light optical frame 02 awaiting curated photography',
-    plateGradient: 'linear-gradient(155deg, #f3f2f8 0%, #e4e2f2 55%, #f5f5f7 100%)',
-    plateAccent: '#5e5ce6',
+    alt: 'Optical study 2 awaiting curated photograph',
+    toneGradient: 'linear-gradient(155deg, #f5f5f7 0%, #e9ebef 58%, #f2f3f6 100%)',
   },
   {
     id: 'frame-03',
-    frameNumber: '03',
-    title: 'Golden Hour',
-    location: 'Late Afternoon',
+    title: 'Late Light',
+    location: 'Quiet Street',
     year: '2026',
     aspect: 'equal',
     exif: {
@@ -74,13 +67,11 @@ export const PHOTOS: PhotoStudy[] = [
       shutter: '1/250s',
       iso: 'ISO 200',
     },
-    alt: 'Serene light optical frame 03 awaiting curated photography',
-    plateGradient: 'linear-gradient(140deg, #fcf4ec 0%, #f6e6da 55%, #f3ebf7 100%)',
-    plateAccent: '#e67e22',
+    alt: 'Optical study 3 awaiting curated photograph',
+    toneGradient: 'linear-gradient(140deg, #f5f4f3 0%, #ebeae8 55%, #f4f4f6 100%)',
   },
   {
     id: 'frame-04',
-    frameNumber: '04',
     title: 'Silver Stillness',
     location: 'Monochrome Study',
     year: '2026',
@@ -91,8 +82,7 @@ export const PHOTOS: PhotoStudy[] = [
       shutter: '1/800s',
       iso: 'ISO 100',
     },
-    alt: 'Serene light optical frame 04 awaiting curated photography',
-    plateGradient: 'linear-gradient(145deg, #f5f5f7 0%, #e6e7ec 58%, #f2f2f5 100%)',
-    plateAccent: '#52525b',
+    alt: 'Optical study 4 awaiting curated photograph',
+    toneGradient: 'linear-gradient(145deg, #f4f5f7 0%, #e5e7ec 55%, #f1f2f5 100%)',
   },
 ];

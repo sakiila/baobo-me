@@ -1,48 +1,36 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
-  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Helvetica Neue", sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono Variable", Menlo, monospace;
+  --font-display: "Space Grotesk Variable", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 :root {
   color-scheme: light;
 
+  /* Single coherent ceramic-white & optical-silver material world */
   --bg-page: #ffffff;
   --bg-surface: #f5f5f7;
+  --bg-surface-hover: #ededf0;
 
-  --ink-primary: #141416;
-  --ink-secondary: #63636a;
-  --ink-muted: #8e8e95;
+  --ink-primary: #111113;
+  --ink-secondary: #585860;
+  --ink-muted: #76767f;
 
-  --apple-blue: #0071e3;
-  --apple-blue-hover: #0077ed;
-  --apple-link: #0066cc;
+  --accent: #0066cc;
+  --accent-hover: #0052a3;
 
-  /* Borderless Liquid Glass elevation (light catches inner edge instead of heavy borders) */
-  --glass-bg: rgba(255, 255, 255, 0.76);
+  --hairline: rgba(17, 17, 19, 0.09);
+  --hairline-strong: rgba(17, 17, 19, 0.16);
+
+  --glass-bg: rgba(255, 255, 255, 0.78);
   --shadow-glass:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 12px 34px -14px rgba(15, 23, 42, 0.14),
-    0 1px 2px rgba(15, 23, 42, 0.05);
+    0 10px 30px -14px rgba(17, 17, 19, 0.14),
+    0 1px 2px rgba(17, 17, 19, 0.05);
 
-  --ease-apple: cubic-bezier(0.28, 0.11, 0.32, 1);
-  --ease-spring: linear(
-    0,
-    0.009,
-    0.035 2.1%,
-    0.141 4.4%,
-    0.723 12.9%,
-    0.938 16.7%,
-    1.017 18.8%,
-    1.055 21.5%,
-    1.042 26%,
-    1.01 34%,
-    0.996 44%,
-    1
-  );
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html {
@@ -53,6 +41,12 @@ html {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -67,40 +61,35 @@ body {
   background-color: var(--bg-page);
   color: var(--ink-primary);
   overflow-x: clip;
+  -webkit-tap-highlight-color: rgba(0, 102, 204, 0.12);
 }
 
 ::selection {
-  background: rgba(0, 113, 227, 0.14);
+  background: rgba(0, 102, 204, 0.14);
   color: var(--ink-primary);
 }
 
-/* Editorial special typography tokens */
 .font-display {
   font-family: var(--font-display);
 }
 
-.editorial-italic {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.015em;
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
-.editorial-italic--prism {
-  background: linear-gradient(105deg, #141416 6%, #0066cc 48%, #6d4aff 82%, #141416 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+p {
+  text-wrap: pretty;
 }
 
-.index-sup {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  color: var(--ink-muted);
-  vertical-align: super;
-  margin-left: 0.35rem;
+a,
+button {
+  touch-action: manipulation;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Visually hidden utility */
@@ -131,7 +120,7 @@ body {
 }
 
 :where(a:any-link, button, input:not(.spotlight-input), [tabindex]):focus-visible {
-  outline: 2px solid var(--apple-blue);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -139,19 +128,25 @@ body {
   outline: none;
 }
 
-/* Whisper-thin top scroll filament */
+/* Minimal link underline offset */
+a {
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+
+/* Quiet single-pixel top scroll indicator */
 .scroll-filament {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
-  height: 2px;
+  height: 1.5px;
   z-index: 90;
   pointer-events: none;
   transform-origin: 0 50%;
   transform: scaleX(0);
-  background: linear-gradient(90deg, #0071e3, #6d4aff, #c084fc);
-  opacity: 0.75;
+  background: var(--ink-primary);
+  opacity: 0.22;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -178,96 +173,76 @@ body {
   }
 }
 
-/* Scroll-driven subtle elevation (never hides content if unsupported or reduced) */
-@media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes seamless-rise {
-      from {
-        opacity: 0.18;
-        transform: translateY(28px) scale(0.988);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    .reveal-on-scroll {
-      animation: seamless-rise auto linear both;
-      animation-timeline: view();
-      animation-range: entry 4% entry 30%;
-    }
-  }
-}
-
-/* Borderless Liquid Glass floating controls */
+/* Borderless floating glass control */
 .liquid-glass {
   background: var(--glass-bg);
   border: 0;
-  backdrop-filter: saturate(190%) blur(26px);
-  -webkit-backdrop-filter: saturate(190%) blur(26px);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
   box-shadow: var(--shadow-glass);
 }
 
-/* Borderless showcase color fields (zero stroke, pure color-field breathing) */
-.borderless-field {
-  position: relative;
+/* Monochrome ceramic surface for featured showcases (zero stroke, no candy hues) */
+.ceramic-surface {
+  background-color: var(--bg-surface);
+  border-radius: 1.5rem;
   border: 0;
-  border-radius: 2rem;
-  overflow: hidden;
   transition:
-    transform 0.6s var(--ease-apple),
-    box-shadow 0.45s var(--ease-apple);
-  transition-timing-function: var(--ease-spring), var(--ease-apple);
+    background-color 0.35s var(--ease-out-expo),
+    transform 0.5s var(--ease-out-expo);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .borderless-field:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 28px 64px -36px rgba(15, 23, 42, 0.22);
+  .ceramic-surface:hover {
+    background-color: var(--bg-surface-hover);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .borderless-field {
-    transition: none;
-  }
+/* Borderless editorial row for secondary works */
+.work-row {
+  position: relative;
+  border-top: 1px solid var(--hairline);
+  transition: background-color 0.25s var(--ease-out-expo);
+}
+
+.work-row:last-child {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.work-row:hover {
+  background-color: var(--bg-surface);
 }
 
 .hairline {
   height: 1px;
   width: 100%;
-  background: rgba(20, 20, 22, 0.08);
+  background: var(--hairline);
 }
 
-.tabular {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Native <dialog> — borderless macOS Spotlight Liquid Glass (MWG compliant) */
+/* Native <dialog> — borderless Spotlight & EXIF Lightbox (MWG compliant) */
 dialog.liquid-dialog {
   margin: auto;
   padding: 0;
   border: 0;
-  border-radius: 1.5rem;
-  background: rgba(255, 255, 255, 0.88);
+  border-radius: 1.25rem;
+  background: rgba(255, 255, 255, 0.9);
   color: var(--ink-primary);
-  backdrop-filter: saturate(195%) blur(34px);
-  -webkit-backdrop-filter: saturate(195%) blur(34px);
+  backdrop-filter: saturate(190%) blur(32px);
+  -webkit-backdrop-filter: saturate(190%) blur(32px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 36px 96px -20px rgba(15, 23, 42, 0.26),
-    0 2px 10px rgba(15, 23, 42, 0.06);
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 32px 84px -20px rgba(17, 17, 19, 0.24),
+    0 2px 8px rgba(17, 17, 19, 0.06);
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
   transition-duration: 0.22s;
-  transition-timing-function: var(--ease-apple);
+  transition-timing-function: var(--ease-out-expo);
   transition-behavior: allow-discrete;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   dialog.liquid-dialog {
-    transform: translateY(8px) scale(0.975);
+    transform: translateY(8px) scale(0.98);
   }
 }
 
@@ -278,7 +253,7 @@ dialog.liquid-dialog:modal {
 dialog.liquid-dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgba(20, 20, 22, 0);
+  background-color: rgba(17, 17, 19, 0);
   backdrop-filter: blur(0px);
   -webkit-backdrop-filter: blur(0px);
   transition-property: background-color, backdrop-filter, display, overlay;
@@ -298,18 +273,18 @@ dialog.liquid-dialog[open]:where(:not([data-closing])) {
     transform: translateY(0) scale(1);
 
     @starting-style {
-      transform: translateY(8px) scale(0.975);
+      transform: translateY(8px) scale(0.98);
     }
   }
 }
 
 dialog.liquid-dialog[open]:where(:not([data-closing]))::backdrop {
-  background-color: rgba(20, 20, 22, 0.24);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background-color: rgba(17, 17, 19, 0.22);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 
   @starting-style {
-    background-color: rgba(20, 20, 22, 0);
+    background-color: rgba(17, 17, 19, 0);
     backdrop-filter: blur(0px);
     -webkit-backdrop-filter: blur(0px);
   }
@@ -333,7 +308,6 @@ dialog.liquid-dialog[open]:where(:not([data-closing]))::backdrop {
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: #34c759;
-  box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.16);
+  background: #28a745;
   flex-shrink: 0;
 }

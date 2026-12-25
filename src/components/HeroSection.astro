@@ -2,82 +2,81 @@
 import { PROFILE } from '../data/profile';
 ---
 
-<section id="top" class="relative pt-12 pb-8 sm:pt-18 sm:pb-12">
-  <div class="mx-auto max-w-[1160px] px-5 sm:px-8">
-    <!-- Minimal borderless air-suspended header typography -->
-    <div class="mx-auto max-w-3xl text-center">
-      <p class="m-0 inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.06em] text-[var(--ink-muted)] uppercase">
-        <span class="edge-dot" aria-hidden="true"></span>
-        <span data-edge-line class="tabular">Cloudflare Edge</span>
-      </p>
-
+<section id="top" class="relative px-5 pt-8 pb-12 sm:px-8 sm:pt-10 sm:pb-16">
+  <div class="mx-auto grid max-w-[1160px] items-center gap-6 lg:min-h-[min(78svh,680px)] lg:grid-cols-12 lg:gap-4">
+    <!-- Left Column: Authoritative Swiss-Apple Typography (zero eyebrow, zero gradient text) -->
+    <div class="lg:col-span-5">
       <h1
         id="main-content"
         tabindex="-1"
-        class="font-display mt-4 mb-0 text-[3.8rem] leading-[0.94] font-semibold tracking-[-0.055em] text-[var(--ink-primary)] outline-none sm:text-[6.25rem]"
+        translate="no"
+        class="font-display m-0 text-[3.5rem] leading-[0.98] font-medium tracking-[-0.038em] text-[var(--ink-primary)] outline-none sm:text-[4.75rem] lg:text-[5.25rem]"
       >
-        <span>Bob</span>
-        <span class="editorial-italic editorial-italic--prism ml-[0.12em] text-[1.12em] font-normal">
-          Bao
-        </span>
+        {PROFILE.heroTitle}
       </h1>
 
-      <p class="mt-4 mb-0 text-[1.2rem] leading-[1.35] font-normal tracking-[-0.02em] text-[var(--ink-secondary)] sm:text-[1.6rem]">
-        Software, <span class="editorial-italic text-[1.18em] text-[var(--ink-primary)]">design</span>, &amp; photography.
+      <p class="mt-5 mb-0 max-w-[26ch] text-[1.1875rem] leading-[1.45] font-normal tracking-[-0.015em] text-[var(--ink-secondary)] sm:text-[1.3125rem]">
+        Software engineer, designer, and photographer.
       </p>
 
-      <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+      <div class="mt-9 flex flex-wrap items-center gap-6">
         <a
           href="#works"
-          class="tap-target inline-flex min-h-11 items-center rounded-full bg-[var(--ink-primary)] px-6 py-2.5 text-[14px] font-medium text-white no-underline transition-all duration-200 hover:scale-[1.02] hover:bg-black"
+          class="tap-target inline-flex min-h-11 items-center rounded-full bg-[var(--ink-primary)] px-6 py-2.5 text-[14px] font-medium text-white no-underline transition-opacity duration-200 hover:opacity-85"
         >
-          Explore works
+          Selected work
         </a>
+
         <a
           href={PROFILE.githubUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="tap-target inline-flex min-h-11 items-center gap-1 rounded-full bg-black/[0.045] px-5 py-2.5 text-[14px] font-medium text-[var(--ink-primary)] no-underline transition-colors hover:bg-black/[0.08]"
+          class="tap-target inline-flex min-h-11 items-center text-[15px] font-medium text-[var(--accent)] no-underline hover:underline"
         >
-          <span>GitHub</span>
-          <span class="text-[var(--ink-muted)]" aria-hidden="true">↗</span>
+          GitHub
         </a>
       </div>
+
+      <!-- Quiet runtime telemetry tucked below fold of action, never as a heading eyebrow -->
+      <p class="mt-12 mb-0 flex items-center gap-2 text-[13px] text-[var(--ink-muted)] lg:mt-16">
+        <span class="edge-dot" aria-hidden="true"></span>
+        <span data-edge-line class="tabular">Served on Cloudflare Workers</span>
+      </p>
     </div>
-  </div>
 
-  <!-- Full-bleed completely borderless 3D Liquid Glass sculpture floating in pure white space -->
-  <div
-    id="liquid-glass-stage"
-    class="relative mx-auto mt-4 h-[350px] w-full max-w-[1280px] sm:mt-6 sm:h-[470px] lg:h-[540px]"
-  >
-    <canvas
-      id="liquid-glass-canvas"
-      class="block h-full w-full"
-      aria-hidden="true"
-    ></canvas>
-
-    <!-- Borderless floating frosted pause/play bead (WCAG 2.2.2) -->
-    <button
-      type="button"
-      data-toggle-motion
-      class="liquid-glass tap-target absolute right-5 bottom-4 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[var(--ink-primary)] transition-transform duration-200 hover:scale-105 sm:right-8 sm:bottom-6"
-      aria-label="Pause Liquid Glass animation"
+    <!-- Right Column: Completely Borderless Floating 3D Liquid Glass Sculpture -->
+    <div
+      id="liquid-glass-stage"
+      class="relative h-[340px] w-full sm:h-[460px] lg:col-span-7 lg:h-[580px]"
     >
-      <svg data-icon-pause class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-        <rect x="3.5" y="3" width="3" height="10" rx="1" />
-        <rect x="9.5" y="3" width="3" height="10" rx="1" />
-      </svg>
-      <svg
-        data-icon-play
-        class="h-3.5 w-3.5"
-        style="display: none;"
-        viewBox="0 0 16 16"
-        fill="currentColor"
+      <canvas
+        id="liquid-glass-canvas"
+        class="block h-full w-full"
         aria-hidden="true"
+      ></canvas>
+
+      <!-- Apple-style subtle circular pause/play control (WCAG 2.2.2) -->
+      <button
+        type="button"
+        data-toggle-motion
+        class="liquid-glass tap-target absolute right-2 bottom-2 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[var(--ink-primary)] transition-transform duration-200 hover:scale-105 sm:right-4 sm:bottom-4"
+        aria-label="Pause Liquid Glass animation"
       >
-        <path d="M5 3.3c0-.5.55-.82.98-.56l7.2 4.7a.65.65 0 0 1 0 1.12l-7.2 4.7A.65.65 0 0 1 5 12.7V3.3Z" />
-      </svg>
-    </button>
+        <svg data-icon-pause class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <rect x="3.5" y="3" width="3" height="10" rx="1" />
+          <rect x="9.5" y="3" width="3" height="10" rx="1" />
+        </svg>
+        <svg
+          data-icon-play
+          class="h-3.5 w-3.5"
+          style="display: none;"
+          viewBox="0 0 16 16"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M5 3.3c0-.5.55-.82.98-.56l7.2 4.7a.65.65 0 0 1 0 1.12l-7.2 4.7A.65.65 0 0 1 5 12.7V3.3Z" />
+        </svg>
+      </button>
+    </div>
   </div>
 </section>

@@ -5,18 +5,15 @@ import { PROJECTS } from '../data/projects';
 const year = new Date().getFullYear();
 ---
 
-<!-- Seamless borderless footer -->
-<footer class="mt-6 px-5 pt-4 pb-12 sm:px-8">
+<footer class="mt-4 px-5 pt-4 pb-14 sm:px-8">
   <div class="mx-auto max-w-[1160px]">
     <div class="hairline mb-8"></div>
-    <div class="flex flex-col items-start justify-between gap-3 text-[12px] text-[var(--ink-muted)] sm:flex-row sm:items-center">
+    <div class="flex flex-col items-start justify-between gap-3 text-[13px] text-[var(--ink-muted)] sm:flex-row sm:items-center">
       <p class="m-0">
         &copy; {year} {PROFILE.name}
       </p>
 
-      <div class="flex flex-wrap items-center gap-4">
-        <span data-edge-line class="font-mono text-[11px] tabular">Cloudflare Edge</span>
-        <span aria-hidden="true">·</span>
+      <div class="flex flex-wrap items-center gap-6">
         <a
           href={PROFILE.githubUrl}
           target="_blank"
@@ -36,16 +33,16 @@ const year = new Date().getFullYear();
         <button
           type="button"
           data-open-palette
-          class="cursor-pointer border-0 bg-transparent p-0 text-[12px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+          class="cursor-pointer border-0 bg-transparent p-0 text-[13px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
         >
-          Spotlight ⌘K
+          Search <span translate="no">⌘&nbsp;K</span>
         </button>
       </div>
     </div>
   </div>
 </footer>
 
-<!-- Native <dialog> macOS Spotlight Liquid Glass Command Palette -->
+<!-- Native <dialog> Spotlight Command Palette -->
 <dialog
   id="command-palette"
   closedby="any"
@@ -59,23 +56,24 @@ const year = new Date().getFullYear();
           <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.7" />
           <path d="m13.2 13.2 3.3 3.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
         </svg>
-        <h1 id="cmd-palette-title" class="visually-hidden">Spotlight</h1>
+        <h1 id="cmd-palette-title" class="visually-hidden">Quick Search</h1>
         <label for="cmd-search" class="visually-hidden">Search sections and products</label>
         <input
           id="cmd-search"
+          name="quick-search"
           type="text"
           role="searchbox"
           autocomplete="off"
           spellcheck="false"
-          placeholder="Search works, sections, actions..."
+          placeholder="Search work, sections, or actions…"
           class="spotlight-input w-full border-0 bg-transparent text-[15px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none"
         />
       </div>
       <button
         type="button"
         data-close-dialog
-        class="tap-target inline-flex min-h-7 cursor-pointer items-center rounded-md border border-black/[0.08] bg-black/[0.03] px-2 font-sans text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:bg-black/[0.07]"
-        aria-label="Close Spotlight"
+        class="tap-target inline-flex min-h-7 cursor-pointer items-center rounded-md border-0 bg-[var(--bg-surface)] px-2.5 font-sans text-[12px] font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-surface-hover)]"
+        aria-label="Close quick search"
       >
         Esc
       </button>
@@ -83,7 +81,7 @@ const year = new Date().getFullYear();
 
     <div class="overflow-y-auto p-2">
       <div data-cmd-group>
-        <p class="m-0 px-3 py-1.5 text-[11px] font-semibold text-[var(--ink-muted)]">
+        <p class="m-0 px-3 py-1.5 text-[12px] font-medium text-[var(--ink-muted)]">
           Sections
         </p>
         <div class="space-y-0.5">
@@ -92,10 +90,10 @@ const year = new Date().getFullYear();
             data-cmd-item
             data-cmd-action="scroll"
             data-cmd-value="#works"
-            data-cmd-keywords="works projects portfolio products apps"
-            class="flex w-full cursor-pointer items-center justify-between rounded-xl border-0 bg-transparent px-3 py-2 text-left text-[14px] text-[var(--ink-primary)] transition-colors hover:bg-black/[0.04] data-[selected=true]:bg-[var(--apple-blue)] data-[selected=true]:text-white"
+            data-cmd-keywords="work works projects portfolio products apps"
+            class="flex w-full cursor-pointer items-center justify-between rounded-xl border-0 bg-transparent px-3 py-2 text-left text-[14px] text-[var(--ink-primary)] transition-colors hover:bg-black/[0.04] data-[selected=true]:bg-[var(--ink-primary)] data-[selected=true]:text-white"
           >
-            <span>Works</span>
+            <span>Selected work</span>
             <span class="text-[12px] opacity-60">Section</span>
           </button>
           <button
@@ -104,7 +102,7 @@ const year = new Date().getFullYear();
             data-cmd-action="scroll"
             data-cmd-value="#photography"
             data-cmd-keywords="photography photos camera gallery exif"
-            class="flex w-full cursor-pointer items-center justify-between rounded-xl border-0 bg-transparent px-3 py-2 text-left text-[14px] text-[var(--ink-primary)] transition-colors hover:bg-black/[0.04] data-[selected=true]:bg-[var(--apple-blue)] data-[selected=true]:text-white"
+            class="flex w-full cursor-pointer items-center justify-between rounded-xl border-0 bg-transparent px-3 py-2 text-left text-[14px] text-[var(--ink-primary)] transition-colors hover:bg-black/[0.04] data-[selected=true]:bg-[var(--ink-primary)] data-[selected=true]:text-white"
           >
             <span>Photography</span>
             <span class="text-[12px] opacity-60">Section</span>
@@ -115,16 +113,16 @@ const year = new Date().getFullYear();
             data-cmd-action="scroll"
             data-cmd-value="#about"
             data-cmd-keywords="about career experience moego blog writing contact"
-            class="flex w-full cursor-pointer items-center justify-between rounded-xl border-0 bg-transparent px-3 py-2 text-left text-[14px] text-[var(--ink-primary)] transition-colors hover:bg-black/[0.04] data-[selected=true]:bg-[var(--apple-blue)] data-[selected=true]:text-white"
+            class="flex w-full cursor-pointer items-center justify-between rounded-xl border-0 bg-transparent px-3 py-2 text-left text-[14px] text-[var(--ink-primary)] transition-colors hover:bg-black/[0.04] data-[selected=true]:bg-[var(--ink-primary)] data-[selected=true]:text-white"
           >
-            <span>About &amp; Contact</span>
+            <span>About and contact</span>
             <span class="text-[12px] opacity-60">Section</span>
           </button>
         </div>
       </div>
 
       <div data-cmd-group>
-        <p class="m-0 mt-2 px-3 py-1.5 text-[11px] font-semibold text-[var(--ink-muted)]">
+        <p class="m-0 mt-2 px-3 py-1.5 text-[12px] font-medium text-[var(--ink-muted)]">
           Products
         </p>
         <div class="space-y-0.5">
@@ -136,10 +134,10 @@ const year = new Date().getFullYear();
                 data-cmd-action="external"
                 data-cmd-value={project.url}
                 data-cmd-keywords={`${project.name} ${project.domainLabel} ${project.slogan}`}
-                class="flex w-full cursor-pointer items-center justify-between rounded-xl border-0 bg-transparent px-3 py-2 text-left text-[14px] text-[var(--ink-primary)] transition-colors hover:bg-black/[0.04] data-[selected=true]:bg-[var(--apple-blue)] data-[selected=true]:text-white"
+                class="flex w-full cursor-pointer items-center justify-between rounded-xl border-0 bg-transparent px-3 py-2 text-left text-[14px] text-[var(--ink-primary)] transition-colors hover:bg-black/[0.04] data-[selected=true]:bg-[var(--ink-primary)] data-[selected=true]:text-white"
               >
-                <span>{project.name}</span>
-                <span class="text-[12px] opacity-65">{project.domainLabel} ↗</span>
+                <span translate="no">{project.name}</span>
+                <span translate="no" class="text-[12px] opacity-65">{project.domainLabel}</span>
               </button>
             ))
           }
@@ -147,7 +145,7 @@ const year = new Date().getFullYear();
       </div>
 
       <div data-cmd-group>
-        <p class="m-0 mt-2 px-3 py-1.5 text-[11px] font-semibold text-[var(--ink-muted)]">
+        <p class="m-0 mt-2 px-3 py-1.5 text-[12px] font-medium text-[var(--ink-muted)]">
           Actions
         </p>
         <div class="space-y-0.5">
@@ -156,9 +154,9 @@ const year = new Date().getFullYear();
             data-cmd-item
             data-cmd-action="toggle-motion"
             data-cmd-keywords="pause play animation liquid glass motion"
-            class="flex w-full cursor-pointer items-center justify-between rounded-xl border-0 bg-transparent px-3 py-2 text-left text-[14px] text-[var(--ink-primary)] transition-colors hover:bg-black/[0.04] data-[selected=true]:bg-[var(--apple-blue)] data-[selected=true]:text-white"
+            class="flex w-full cursor-pointer items-center justify-between rounded-xl border-0 bg-transparent px-3 py-2 text-left text-[14px] text-[var(--ink-primary)] transition-colors hover:bg-black/[0.04] data-[selected=true]:bg-[var(--ink-primary)] data-[selected=true]:text-white"
           >
-            <span>Pause / Play Liquid Glass</span>
+            <span>Pause or play hero animation</span>
             <span class="text-[12px] opacity-60">Motion</span>
           </button>
           <button
@@ -168,22 +166,22 @@ const year = new Date().getFullYear();
             data-cmd-value={PROFILE.email || PROFILE.siteUrl}
             data-cmd-copy-label={PROFILE.email ? 'Email' : 'baobo.me'}
             data-cmd-keywords="copy url link email share"
-            class="flex w-full cursor-pointer items-center justify-between rounded-xl border-0 bg-transparent px-3 py-2 text-left text-[14px] text-[var(--ink-primary)] transition-colors hover:bg-black/[0.04] data-[selected=true]:bg-[var(--apple-blue)] data-[selected=true]:text-white"
+            class="flex w-full cursor-pointer items-center justify-between rounded-xl border-0 bg-transparent px-3 py-2 text-left text-[14px] text-[var(--ink-primary)] transition-colors hover:bg-black/[0.04] data-[selected=true]:bg-[var(--ink-primary)] data-[selected=true]:text-white"
           >
-            <span>{PROFILE.email ? `Copy ${PROFILE.email}` : 'Copy baobo.me'}</span>
+            <span>{PROFILE.email ? `Copy ${PROFILE.email}` : 'Copy site link'}</span>
             <span class="text-[12px] opacity-60">Clipboard</span>
           </button>
         </div>
       </div>
 
       <p data-cmd-empty hidden class="m-0 px-3 py-8 text-center text-[13px] text-[var(--ink-muted)]">
-        No results
+        No matching results
       </p>
     </div>
   </div>
 </dialog>
 
-<!-- Native <dialog> Photography EXIF Lightbox (Liquid Glass Light) -->
+<!-- Native <dialog> Photography EXIF Lightbox -->
 <dialog
   id="photo-lightbox"
   closedby="any"
@@ -193,18 +191,18 @@ const year = new Date().getFullYear();
   <div class="flex max-h-[90dvh] flex-col">
     <div class="flex items-center justify-between gap-3 border-b border-black/[0.07] px-5 py-3.5">
       <div>
-        <h1 id="lightbox-title" data-lb-title class="m-0 text-[16px] font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
+        <h1 id="lightbox-title" data-lb-title class="font-display m-0 text-[16px] font-medium tracking-[-0.02em] text-[var(--ink-primary)]">
           Photo
         </h1>
         <p data-lb-meta class="m-0 text-[12px] text-[var(--ink-muted)]"></p>
       </div>
 
       <div class="flex items-center gap-3">
-        <span data-lb-counter class="font-mono text-[12px] text-[var(--ink-muted)] tabular">01 / 04</span>
+        <span data-lb-counter class="font-mono text-[12px] text-[var(--ink-muted)] tabular">1 / 4</span>
         <button
           type="button"
           data-close-dialog
-          class="tap-target inline-flex min-h-8 cursor-pointer items-center rounded-full border border-black/[0.08] bg-black/[0.04] px-3 text-[12px] font-medium text-[var(--ink-primary)] transition-colors hover:bg-black/[0.08]"
+          class="tap-target inline-flex min-h-8 cursor-pointer items-center rounded-full border-0 bg-[var(--bg-surface)] px-3.5 text-[12px] font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-hover)]"
           aria-label="Close lightbox"
         >
           Done
@@ -213,17 +211,15 @@ const year = new Date().getFullYear();
     </div>
 
     <div class="overflow-y-auto p-5">
-      <div class="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-black/[0.06] bg-[var(--bg-surface)]">
-        <img data-lb-img hidden src="" alt="" class="h-full w-full object-contain" />
+      <div class="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[var(--bg-surface)]">
+        <img data-lb-img hidden src="" alt="" width="1440" height="900" class="h-full w-full object-contain" />
         <div data-lb-plate class="relative flex h-full w-full items-center justify-center">
-          <svg class="h-full w-full opacity-60" viewBox="0 0 800 500" fill="none" aria-hidden="true">
-            <circle cx="400" cy="250" r="150" stroke="#1d1d1f" stroke-opacity="0.09" stroke-width="1.2" />
-            <circle cx="400" cy="250" r="88" stroke="#1d1d1f" stroke-opacity="0.12" stroke-width="1" stroke-dasharray="4 7" />
-            <circle cx="400" cy="250" r="32" fill="#ffffff" fill-opacity="0.7" stroke="#ffffff" stroke-width="1.5" />
-            <path d="M392 250h16M400 242v16" stroke="var(--plate-accent, #0071e3)" stroke-width="1.4" />
+          <svg class="h-full w-full opacity-55" viewBox="0 0 800 500" fill="none" aria-hidden="true">
+            <circle cx="400" cy="250" r="144" stroke="#111113" stroke-opacity="0.07" stroke-width="1" />
+            <circle cx="400" cy="250" r="56" stroke="#111113" stroke-opacity="0.06" stroke-width="1" />
           </svg>
           <p class="liquid-glass pointer-events-none absolute bottom-4 left-4 m-0 rounded-full px-3.5 py-1.5 text-[12px] text-[var(--ink-secondary)]">
-            Add photos in src/assets/photos/
+            Add curated photos in <span translate="no" class="font-mono">src/assets/photos/</span>
           </p>
         </div>
       </div>
@@ -234,18 +230,18 @@ const year = new Date().getFullYear();
           <button
             type="button"
             data-lb-prev
-            class="tap-target inline-flex min-h-9 cursor-pointer items-center rounded-full border border-black/[0.08] bg-white px-3.5 text-[13px] font-medium text-[var(--ink-primary)] transition-colors hover:bg-black/[0.04]"
+            class="tap-target inline-flex min-h-9 cursor-pointer items-center rounded-full border-0 bg-[var(--bg-surface)] px-4 text-[13px] font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-hover)]"
             aria-label="Previous photo"
           >
-            ← Prev
+            Previous
           </button>
           <button
             type="button"
             data-lb-next
-            class="tap-target inline-flex min-h-9 cursor-pointer items-center rounded-full border border-black/[0.08] bg-white px-3.5 text-[13px] font-medium text-[var(--ink-primary)] transition-colors hover:bg-black/[0.04]"
+            class="tap-target inline-flex min-h-9 cursor-pointer items-center rounded-full border-0 bg-[var(--bg-surface)] px-4 text-[13px] font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-surface-hover)]"
             aria-label="Next photo"
           >
-            Next →
+            Next
           </button>
         </div>
       </div>

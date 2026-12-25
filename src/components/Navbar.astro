@@ -2,25 +2,21 @@
 import { PROFILE } from '../data/profile';
 
 const navLinks = [
-  { href: '#works', label: 'Works' },
-  { href: '#photography', label: 'Frames' },
-  { href: '#about', label: 'Practice' },
+  { href: '#works', label: 'Work' },
+  { href: '#photography', label: 'Photography' },
+  { href: '#about', label: 'About' },
   { href: '#contact', label: 'Contact' },
 ];
 ---
 
-<header class="sticky top-0 z-50 bg-white/70 backdrop-blur-2xl backdrop-saturate-180">
-  <div class="mx-auto flex h-14 max-w-[1160px] items-center justify-between px-5 sm:px-8">
+<header class="sticky top-0 z-50 bg-white/78 px-5 backdrop-blur-2xl backdrop-saturate-180 sm:px-8">
+  <div class="mx-auto flex h-16 max-w-[1160px] items-center justify-between">
     <a
       href="#top"
-      class="tap-target font-display inline-flex items-center gap-2.5 text-[14px] font-semibold tracking-[-0.03em] text-[var(--ink-primary)] no-underline transition-opacity hover:opacity-65"
+      translate="no"
+      class="tap-target font-display inline-flex items-center text-[15px] font-medium tracking-[-0.025em] text-[var(--ink-primary)] no-underline transition-opacity hover:opacity-60"
     >
-      <span
-        class="h-3.5 w-3.5 rounded-full"
-        style="background: radial-gradient(circle at 32% 28%, #ffffff 0%, #bae6fd 45%, #a78bfa 85%, #60a5fa 100%); box-shadow: inset 0 1px 1px rgba(255,255,255,0.95), 0 2px 6px rgba(0,113,227,0.22);"
-        aria-hidden="true"
-      ></span>
-      <span>{PROFILE.domain}</span>
+      {PROFILE.domain}
     </a>
 
     <nav aria-label="Primary" class="hidden md:block">
@@ -30,7 +26,7 @@ const navLinks = [
             <li>
               <a
                 href={item.href}
-                class="text-[13px] font-normal tracking-[-0.01em] text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--ink-primary)]"
+                class="text-[14px] font-normal text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--ink-primary)]"
               >
                 {item.label}
               </a>
@@ -43,14 +39,14 @@ const navLinks = [
     <button
       type="button"
       data-open-palette
-      class="tap-target inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-black/[0.035] px-3 text-[12px] text-[var(--ink-secondary)] transition-colors hover:bg-black/[0.07] hover:text-[var(--ink-primary)]"
-      aria-label="Open Spotlight search"
+      class="tap-target inline-flex h-8 cursor-pointer items-center gap-2 rounded-full border-0 bg-[var(--bg-surface)] px-3 text-[12px] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-surface-hover)] hover:text-[var(--ink-primary)]"
+      aria-label="Open quick search"
     >
       <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
         <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6" />
         <path d="m13.2 13.2 3.3 3.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
       </svg>
-      <kbd class="font-mono text-[11px] text-[var(--ink-muted)]">⌘K</kbd>
+      <kbd translate="no" class="font-sans text-[11px] font-medium text-[var(--ink-muted)]">⌘&nbsp;K</kbd>
     </button>
   </div>
 </header>
