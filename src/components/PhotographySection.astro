@@ -41,7 +41,10 @@ const spanClass = {
               class="photo-trigger group block w-full cursor-pointer border-0 bg-transparent p-0 text-left"
               aria-label={`Open ${photo.title} in lightbox`}
             >
-              <div class="relative h-72 w-full overflow-hidden rounded-[1.35rem] sm:h-[340px] lg:h-[400px]">
+              <div
+                data-photo-thumb
+                class="relative h-72 w-full overflow-hidden rounded-[1.35rem] sm:h-[340px] lg:h-[400px]"
+              >
                 {photo.image ? (
                   <Picture
                     src={photo.image}

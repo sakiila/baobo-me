@@ -211,7 +211,11 @@ const year = new Date().getFullYear();
     </div>
 
     <div class="overflow-y-auto p-5">
-      <div class="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[var(--bg-surface)]">
+      <div
+        data-lb-media-frame
+        style="view-transition-name: active-photo-frame;"
+        class="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[var(--bg-surface)]"
+      >
         <img data-lb-img hidden src="" alt="" width="1440" height="900" class="h-full w-full object-contain" />
         <div data-lb-plate class="relative flex h-full w-full items-center justify-center">
           <svg class="h-full w-full opacity-55" viewBox="0 0 800 500" fill="none" aria-hidden="true">

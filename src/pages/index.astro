@@ -1,20 +1,87 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Navbar from '../components/Navbar.astro';
-import HeroSection from '../components/HeroSection.astro';
-import WorksSection from '../components/WorksSection.astro';
+import ObsidianWorksSection from '../components/ObsidianWorksSection.astro';
 import PhotographySection from '../components/PhotographySection.astro';
 import CareerWritingSection from '../components/CareerWritingSection.astro';
 import Overlays from '../components/Overlays.astro';
+import ProposalSwitcher from '../components/ProposalSwitcher.astro';
+import { PROFILE } from '../data/profile';
 ---
 
-<BaseLayout>
+<BaseLayout title="Bob Bao — Refract · baobo.me">
   <Navbar />
   <main>
-    <HeroSection />
-    <WorksSection />
+    <!-- Direction 1 Hero: Full-bleed WebGL2 3D Liquid Glass physically refracting live monumental "Bob Bao" typography -->
+    <section id="top" class="relative overflow-hidden bg-white">
+      <h1 id="main-content" tabindex="-1" class="visually-hidden">
+        {PROFILE.heroTitle} — Software engineer, designer, and photographer.
+      </h1>
+
+      <div
+        id="v1-refract-stage"
+        class="relative mx-auto h-[min(76svh,680px)] min-h-[420px] w-full max-w-[1440px] cursor-crosshair"
+      >
+        <canvas id="v1-refract-canvas" class="block h-full w-full" aria-hidden="true"></canvas>
+
+        <!-- Accessible fallback visible only when WebGL2 is unavailable -->
+        <noscript>
+          <div class="flex h-full flex-col items-center justify-center px-6 text-center">
+            <p class="font-display m-0 text-6xl font-medium tracking-[-0.04em] text-[var(--ink-primary)]">
+              Bob Bao
+            </p>
+            <p class="mt-4 text-lg text-[var(--ink-secondary)]">
+              Software engineer, designer, and photographer.
+            </p>
+          </div>
+        </noscript>
+
+        <button
+          type="button"
+          data-toggle-motion
+          class="liquid-glass tactile-btn tap-target absolute right-5 bottom-5 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[var(--ink-primary)] hover:scale-105 sm:right-8"
+          aria-label="Pause Liquid Glass animation"
+        >
+          <svg data-icon-pause class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <rect x="3.5" y="3" width="3" height="10" rx="1" />
+            <rect x="9.5" y="3" width="3" height="10" rx="1" />
+          </svg>
+          <svg data-icon-play class="h-3.5 w-3.5" style="display: none;" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M5 3.3c0-.5.55-.82.98-.56l7.2 4.7a.65.65 0 0 1 0 1.12l-7.2 4.7A.65.65 0 0 1 5 12.7V3.3Z" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Crisp action bar docked cleanly below the refractive glass theater -->
+      <div class="mx-auto flex max-w-[1260px] flex-col items-start justify-between gap-4 px-5 pb-14 sm:flex-row sm:items-center sm:px-8 sm:pb-16">
+        <div class="flex flex-wrap items-center gap-6">
+          <a
+            href="#works"
+            class="tactile-btn tap-target inline-flex min-h-11 items-center rounded-full bg-[var(--ink-primary)] px-7 py-2.5 text-[15px] font-medium text-white no-underline hover:opacity-88"
+          >
+            Selected work
+          </a>
+          <a
+            href={PROFILE.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="tap-target inline-flex min-h-11 items-center text-[15px] font-medium text-[var(--accent)] no-underline hover:underline"
+          >
+            GitHub
+          </a>
+        </div>
+
+        <p class="m-0 flex items-center gap-2 text-[13px] text-[var(--ink-muted)]">
+          <span class="edge-dot" aria-hidden="true"></span>
+          <span data-edge-line class="tabular">Served on Cloudflare Workers</span>
+        </p>
+      </div>
+    </section>
+
+    <ObsidianWorksSection />
     <PhotographySection />
     <CareerWritingSection />
   </main>
   <Overlays />
+  <ProposalSwitcher active="v1" />
 </BaseLayout>

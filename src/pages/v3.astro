@@ -1,0 +1,191 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import PhotographySection from '../components/PhotographySection.astro';
+import CareerWritingSection from '../components/CareerWritingSection.astro';
+import Overlays from '../components/Overlays.astro';
+import ProposalSwitcher from '../components/ProposalSwitcher.astro';
+import { PROFILE } from '../data/profile';
+import { PROJECTS } from '../data/projects';
+
+const previewVisuals: Record<string, { tag: string; glow: string }> = {
+  unmarky: {
+    tag: 'AI Text Engine',
+    glow: 'radial-gradient(circle at 20% 20%, rgba(59,130,246,0.34), transparent 65%)',
+  },
+  viralfacevideo: {
+    tag: 'Photo → Video Studio',
+    glow: 'radial-gradient(circle at 80% 25%, rgba(99,102,241,0.36), transparent 65%)',
+  },
+  pakki: {
+    tag: 'Packaging Intelligence',
+    glow: 'radial-gradient(circle at 30% 75%, rgba(20,184,166,0.32), transparent 65%)',
+  },
+  giftclawer: {
+    tag: 'Interactive Physics Web',
+    glow: 'radial-gradient(circle at 75% 70%, rgba(244,63,94,0.30), transparent 65%)',
+  },
+  'gengar-bark': {
+    tag: 'Slack AI Agent',
+    glow: 'radial-gradient(circle at 25% 30%, rgba(129,140,248,0.34), transparent 65%)',
+  },
+  freearcadegame: {
+    tag: 'Zero-Latency Arcade',
+    glow: 'radial-gradient(circle at 70% 30%, rgba(245,158,11,0.30), transparent 65%)',
+  },
+};
+---
+
+<BaseLayout title="Bob Bao — Monolith · baobo.me" canonicalPath="/v3">
+  <Navbar />
+  <main>
+    <!-- Direction 3 Hero: Monumental 11vw Full-Width Editorial Display + Wide Chrome Liquid Ribbon -->
+    <section id="top" class="bg-white px-5 pt-10 pb-16 sm:px-8 sm:pt-14 sm:pb-24">
+      <div class="mx-auto max-w-[1320px]">
+        <h1
+          id="main-content"
+          tabindex="-1"
+          translate="no"
+          class="hero-enter hero-enter-1 font-display m-0 text-[clamp(4rem,13vw,11.2rem)] leading-[0.88] font-medium tracking-[-0.04em] text-[var(--ink-primary)] outline-none"
+        >
+          {PROFILE.heroTitle}
+        </h1>
+
+        <div class="hero-enter hero-enter-2 mt-8 grid items-end gap-6 sm:mt-10 md:grid-cols-12">
+          <p class="m-0 text-[1.25rem] leading-[1.4] text-[var(--ink-secondary)] sm:text-[1.5rem] md:col-span-6">
+            Software engineer, designer, and photographer.
+          </p>
+          <div class="flex flex-wrap items-center gap-6 md:col-span-6 md:justify-end">
+            <a
+              href="#works"
+              class="tactile-btn tap-target inline-flex min-h-11 items-center rounded-full bg-[var(--ink-primary)] px-7 py-2.5 text-[15px] font-medium text-white no-underline hover:opacity-88"
+            >
+              Selected work
+            </a>
+            <a
+              href={PROFILE.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="tap-target inline-flex min-h-11 items-center text-[15px] font-medium text-[var(--accent)] no-underline hover:underline"
+            >
+              GitHub
+            </a>
+          </div>
+        </div>
+
+        <!-- Wide sculptural chrome-liquid viewport band -->
+        <div class="hero-crystal-enter relative mt-10 h-[230px] w-full overflow-hidden rounded-[1.75rem] sm:mt-12 sm:h-[340px] lg:h-[400px]">
+          <canvas id="v3-ribbon-canvas" class="block h-full w-full" aria-hidden="true"></canvas>
+
+          <p class="liquid-glass pointer-events-none absolute bottom-4 left-4 m-0 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12px] font-medium text-[var(--ink-primary)] sm:bottom-5 sm:left-5">
+            <span class="edge-dot" aria-hidden="true"></span>
+            <span data-edge-line class="tabular">Served on Cloudflare Workers</span>
+          </p>
+
+          <button
+            type="button"
+            data-toggle-motion
+            class="liquid-glass tactile-btn tap-target absolute right-4 bottom-4 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[var(--ink-primary)] hover:scale-105 sm:right-5 sm:bottom-5"
+            aria-label="Pause Liquid Glass animation"
+          >
+            <svg data-icon-pause class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <rect x="3.5" y="3" width="3" height="10" rx="1" />
+              <rect x="9.5" y="3" width="3" height="10" rx="1" />
+            </svg>
+            <svg data-icon-play class="h-3.5 w-3.5" style="display: none;" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M5 3.3c0-.5.55-.82.98-.56l7.2 4.7a.65.65 0 0 1 0 1.12l-7.2 4.7A.65.65 0 0 1 5 12.7V3.3Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Obsidian Pure-Black Stage with Monumental Rows + Spring Magnetic Floating Preview Window -->
+    <section id="works" class="obsidian-stage scroll-mt-16 px-5 py-24 sm:px-8 sm:py-32">
+      <div class="mx-auto max-w-[1320px]">
+        <div class="mb-14 flex flex-col justify-between gap-3 sm:flex-row sm:items-baseline">
+          <h2 class="font-display m-0 text-[2.6rem] leading-[1.02] font-medium tracking-[-0.036em] text-white sm:text-[4rem]">
+            Selected work
+          </h2>
+          <p class="m-0 text-[16px] text-[#a1a1aa]">
+            Hover any project to inspect.
+          </p>
+        </div>
+
+        <ul id="v3-works-list" role="list" class="m-0 list-none p-0">
+          {
+            PROJECTS.map((project) => {
+              const meta = previewVisuals[project.id] ?? { tag: 'Web Product', glow: '' };
+              return (
+                <li
+                  data-v3-row
+                  data-name={project.name}
+                  data-domain={project.domainLabel}
+                  data-slogan={project.slogan}
+                  data-tag={meta.tag}
+                  data-glow={meta.glow}
+                  class="obsidian-row group"
+                >
+                  <div class="grid items-center gap-3 px-2 py-9 sm:grid-cols-12 sm:gap-6 sm:px-4 sm:py-11">
+                    <div class="sm:col-span-6">
+                      <a
+                        href={project.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        translate="no"
+                        class="font-display inline-block text-[clamp(2rem,4.4vw,3.75rem)] leading-[1.02] font-medium tracking-[-0.035em] text-white no-underline transition-transform duration-400 group-hover:translate-x-2.5 group-hover:text-[#93c5fd]"
+                      >
+                        {project.name}
+                      </a>
+                    </div>
+
+                    <p class="m-0 text-[16px] leading-relaxed text-[#a1a1aa] sm:col-span-4">
+                      {project.slogan}
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-4 text-[15px] sm:col-span-2 sm:justify-end">
+                      <a
+                        href={project.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        translate="no"
+                        class="font-medium text-[#60a5fa] no-underline hover:underline"
+                      >
+                        {project.domainLabel}
+                      </a>
+                    </div>
+                  </div>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </div>
+
+      <!-- Critically-damped spring magnetic preview window (desktop pointer hover only) -->
+      <div
+        id="v3-floating-preview"
+        data-visible="false"
+        aria-hidden="true"
+        class="overflow-hidden rounded-2xl border border-white/15 bg-[#12141b]/92 p-6 text-white shadow-[0_32px_70px_-16px_rgba(0,0,0,0.85)] backdrop-blur-2xl"
+      >
+        <div data-fp-glow class="pointer-events-none absolute inset-0 opacity-90"></div>
+        <div class="relative z-10 flex min-h-[162px] flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span data-fp-tag class="font-mono text-[11px] text-[#93c5fd]">Product</span>
+            <span data-fp-domain class="font-mono text-[11px] text-white/55">baobo.me</span>
+          </div>
+          <div>
+            <p data-fp-name class="font-display m-0 text-[1.6rem] font-medium tracking-[-0.03em] text-white"></p>
+            <p data-fp-slogan class="mt-2 mb-0 text-[13px] leading-relaxed text-white/75"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <PhotographySection />
+    <CareerWritingSection />
+  </main>
+  <Overlays />
+  <ProposalSwitcher active="v3" />
+</BaseLayout>
