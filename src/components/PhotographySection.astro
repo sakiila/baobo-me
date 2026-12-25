@@ -6,57 +6,44 @@ const serializedPhotos = PHOTOS.map((p) => ({
   id: p.id,
   frameNumber: p.frameNumber,
   title: p.title,
-  caption: p.caption,
   location: p.location,
   year: p.year,
   exif: p.exif,
   imageSrc: p.image?.src,
   alt: p.alt,
-  platePalette: p.platePalette,
+  plateGradient: p.plateGradient,
+  plateAccent: p.plateAccent,
 }));
 
-const spanForAspect = {
+const spanClass = {
   wide: 'md:col-span-7',
-  portrait: 'md:col-span-5',
-  landscape: 'md:col-span-6',
+  narrow: 'md:col-span-5',
+  equal: 'md:col-span-6',
 } as const;
 ---
 
-<section id="photography" class="scroll-mt-24 px-4 py-16 sm:px-6 sm:py-24">
-  <div class="mx-auto max-w-6xl">
-    <div class="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-      <div>
-        <p class="m-0 font-mono text-xs tracking-widest text-[var(--accent-a)] uppercase">
-          02 / Photography · Contact Sheet
-        </p>
-        <h2 class="mt-2 mb-0 text-3xl font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-4xl">
-          Light, geometry, and <span class="editorial-accent font-normal">quiet frames.</span>
-        </h2>
-      </div>
-      <p class="m-0 max-w-md text-sm leading-relaxed text-[var(--ink-secondary)]">
-        Curated frames engineered for AVIF &amp; WebP edge delivery. Select any plate to open the optical EXIF lightbox.
+<section id="photography" class="scroll-mt-16 px-4 py-12 sm:px-6 sm:py-16">
+  <div class="mx-auto max-w-[1080px]">
+    <div class="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
+      <h2 class="m-0 text-[2rem] font-semibold tracking-[-0.04em] text-[var(--ink-primary)] sm:text-[2.75rem]">
+        Photography.
+      </h2>
+      <p class="m-0 text-[15px] text-[var(--ink-secondary)]">
+        Light and stillness.
       </p>
     </div>
 
-    <div class="grid gap-5 md:grid-cols-12">
+    <div class="grid gap-4 md:grid-cols-12">
       {
         PHOTOS.map((photo, index) => (
-          <figure
-            class:list={[
-              'optical-card reveal-on-scroll group m-0 flex flex-col overflow-hidden p-3 sm:p-3.5',
-              spanForAspect[photo.aspect],
-            ]}
-          >
-            <div class="optical-card__sheen" aria-hidden="true"></div>
-            <div class="optical-card__rim" aria-hidden="true"></div>
-
+          <figure class:list={['reveal-on-scroll m-0 flex flex-col', spanClass[photo.aspect]]}>
             <button
               type="button"
               data-photo-trigger={index}
-              class="relative z-10 flex h-full w-full cursor-pointer flex-col border-0 bg-transparent p-0 text-left"
-              aria-label={`Inspect ${photo.title} (${photo.frameNumber}) in EXIF lightbox`}
+              class="group block w-full cursor-pointer border-0 bg-transparent p-0 text-left"
+              aria-label={`View ${photo.title} in EXIF lightbox`}
             >
-              <div class="relative h-60 w-full overflow-hidden rounded-[0.95rem] border border-white/10 bg-black/50 sm:h-72 lg:h-80">
+              <div class="apple-tile relative h-64 w-full rounded-[1.5rem] border border-black/[0.05] sm:h-72 lg:h-80">
                 {photo.image ? (
                   <Picture
                     src={photo.image}
@@ -70,68 +57,35 @@ const spanForAspect = {
                   />
                 ) : (
                   <div
-                    class="relative flex h-full w-full flex-col justify-between overflow-hidden p-5"
-                    style={`background: linear-gradient(${photo.platePalette.angle}deg, ${photo.platePalette.primary}, ${photo.platePalette.secondary} 58%, oklch(0.11 0.015 265));`}
+                    class="relative flex h-full w-full items-center justify-center overflow-hidden"
+                    style={`background: ${photo.plateGradient};`}
                   >
-                    <!-- Precision optical lens reticle -->
-                    <div
-                      class="pointer-events-none absolute inset-0 opacity-45 transition-opacity duration-500 group-hover:opacity-75"
+                    <!-- Minimal optical viewfinder rings -->
+                    <svg
+                      class="h-full w-full opacity-55 transition-transform duration-700 group-hover:scale-105"
+                      viewBox="0 0 640 400"
+                      preserveAspectRatio="xMidYMid slice"
+                      fill="none"
                       aria-hidden="true"
                     >
-                      <svg class="h-full w-full" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" fill="none">
-                        <defs>
-                          <radialGradient id={`lens-${photo.id}`} cx="50%" cy="50%" r="48%">
-                            <stop offset="0%" stop-color={photo.platePalette.accent} stop-opacity="0.34" />
-                            <stop offset="60%" stop-color={photo.platePalette.accent} stop-opacity="0.06" />
-                            <stop offset="100%" stop-color="transparent" stop-opacity="0" />
-                          </radialGradient>
-                        </defs>
-                        <circle cx="320" cy="200" r="158" fill={`url(#lens-${photo.id})`} />
-                        <circle cx="320" cy="200" r="112" stroke="white" stroke-opacity="0.2" stroke-width="1" />
-                        <circle cx="320" cy="200" r="68" stroke="white" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="4 6" />
-                        <line x1="213" y1="0" x2="213" y2="400" stroke="white" stroke-opacity="0.07" />
-                        <line x1="427" y1="0" x2="427" y2="400" stroke="white" stroke-opacity="0.07" />
-                        <line x1="0" y1="133" x2="640" y2="133" stroke="white" stroke-opacity="0.07" />
-                        <line x1="0" y1="267" x2="640" y2="267" stroke="white" stroke-opacity="0.07" />
-                        <path d="M312 200h16M320 192v16" stroke={photo.platePalette.accent} stroke-opacity="0.85" stroke-width="1.2" />
-                        <path d="M26 42V26h16M614 42V26h-16M26 358v16h16M614 358v16h-16" stroke="white" stroke-opacity="0.32" stroke-width="1.2" />
-                      </svg>
-                    </div>
-
-                    <div class="relative z-10 flex items-center justify-between gap-2">
-                      <span class="rounded border border-white/15 bg-black/35 px-2 py-0.5 font-mono text-[10px] tracking-widest text-white/80">
-                        {photo.frameNumber}
-                      </span>
-                      <span class="rounded border border-white/12 bg-black/30 px-2 py-0.5 font-mono text-[10px] tracking-wider text-white/65">
-                        OPTICAL PLATE · READY FOR RAW
-                      </span>
-                    </div>
-
-                    <div class="relative z-10 flex items-end justify-between gap-3">
-                      <div>
-                        <p class="m-0 font-mono text-[11px] text-white/70">
-                          {photo.exif.focalLength} · {photo.exif.aperture} · {photo.exif.shutter}
-                        </p>
-                      </div>
-                      <span class="inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/35 px-2.5 py-1 font-mono text-[11px] text-white/90 transition-colors group-hover:border-white/35">
-                        Inspect
-                      </span>
-                    </div>
+                      <circle cx="320" cy="200" r="118" stroke="#1d1d1f" stroke-opacity="0.09" stroke-width="1" />
+                      <circle cx="320" cy="200" r="68" stroke="#1d1d1f" stroke-opacity="0.12" stroke-width="1" stroke-dasharray="3 6" />
+                      <circle cx="320" cy="200" r="24" fill="#ffffff" fill-opacity="0.6" stroke="#ffffff" stroke-width="1.5" />
+                      <path d="M314 200h12M320 194v12" stroke={photo.plateAccent} stroke-opacity="0.7" stroke-width="1.2" />
+                    </svg>
+                    <span class="liquid-glass absolute right-3.5 bottom-3.5 rounded-full px-3 py-1 font-mono text-[11px] text-[var(--ink-secondary)]">
+                      {photo.exif.lens} · {photo.exif.aperture}
+                    </span>
                   </div>
                 )}
               </div>
 
-              <figcaption class="mt-3.5 flex flex-wrap items-baseline justify-between gap-2 px-1.5 pb-1">
-                <div>
-                  <span class="block text-sm font-medium text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-a)]">
-                    {photo.title}
-                  </span>
-                  <span class="block text-xs text-[var(--ink-muted)]">
-                    {photo.location} · {photo.year}
-                  </span>
-                </div>
-                <span class="font-mono text-[11px] text-[var(--ink-muted)] tabular">
-                  {photo.exif.lens} · {photo.exif.aperture}
+              <figcaption class="mt-2.5 flex items-baseline justify-between gap-2 px-1">
+                <span class="text-[14px] font-medium text-[var(--ink-primary)] transition-colors group-hover:text-[var(--apple-link)]">
+                  {photo.title}
+                </span>
+                <span class="text-[12px] text-[var(--ink-muted)]">
+                  {photo.location}
                 </span>
               </figcaption>
             </button>

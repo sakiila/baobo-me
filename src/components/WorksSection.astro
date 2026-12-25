@@ -1,39 +1,21 @@
 ---
 import { PROJECTS } from '../data/projects';
 import ProjectCard from './ProjectCard.astro';
-
-const bentoSpans = [
-  'md:col-span-6 lg:col-span-6',
-  'md:col-span-6 lg:col-span-6',
-  'md:col-span-6 lg:col-span-7',
-  'md:col-span-6 lg:col-span-5',
-  'md:col-span-6 lg:col-span-5',
-  'md:col-span-6 lg:col-span-7',
-];
 ---
 
-<section id="works" class="scroll-mt-24 px-4 py-16 sm:px-6 sm:py-24">
-  <div class="mx-auto max-w-6xl">
-    <div class="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-      <div>
-        <p class="m-0 font-mono text-xs tracking-widest text-[var(--accent-a)] uppercase">
-          01 / Selected Works
-        </p>
-        <h2 class="mt-2 mb-0 text-3xl font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-4xl">
-          Products shipped to the <span class="editorial-accent font-normal">open web.</span>
-        </h2>
-      </div>
-      <p class="m-0 max-w-md text-sm leading-relaxed text-[var(--ink-secondary)]">
-        Independent AI tools, edge-native SaaS templates, and interactive web experiments deployed across Cloudflare Workers.
+<section id="works" class="scroll-mt-16 px-4 py-12 sm:px-6 sm:py-16">
+  <div class="mx-auto max-w-[1080px]">
+    <div class="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
+      <h2 class="m-0 text-[2rem] font-semibold tracking-[-0.04em] text-[var(--ink-primary)] sm:text-[2.75rem]">
+        Works.
+      </h2>
+      <p class="m-0 text-[15px] text-[var(--ink-secondary)]">
+        Six products shipped on the web.
       </p>
     </div>
 
-    <div class="grid gap-5 md:grid-cols-12">
-      {
-        PROJECTS.map((project, idx) => (
-          <ProjectCard project={project} spanClass={bentoSpans[idx] ?? 'md:col-span-6'} />
-        ))
-      }
+    <div class="grid gap-4 md:grid-cols-2">
+      {PROJECTS.map((project) => <ProjectCard project={project} />)}
     </div>
   </div>
 </section>

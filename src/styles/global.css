@@ -1,68 +1,44 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-
-/* Registered custom properties for smooth spotlight & optical beam interpolation */
-@property --spot-inner {
-  syntax: "<length-percentage>";
-  inherits: true;
-  initial-value: 0px;
-}
-
-@property --spot-outer {
-  syntax: "<length-percentage>";
-  inherits: true;
-  initial-value: 0px;
-}
-
-@property --beam-angle {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter Variable", "Inter", "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono Variable", Menlo, monospace;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* Void & glass surfaces */
-  --bg-void: #05060a;
-  --bg-void: oklch(0.112 0.013 265);
-  --bg-elevated: rgba(15, 19, 30, 0.72);
-  --bg-elevated: oklch(0.168 0.016 265 / 0.64);
-  --bg-elevated-strong: rgba(18, 22, 35, 0.88);
-  --bg-elevated-strong: oklch(0.185 0.018 265 / 0.84);
+  /* Apple Liquid Glass light palette */
+  --bg-page: #ffffff;
+  --bg-tint: #fbfbfd;
+  --bg-surface: #f5f5f7;
+  --bg-surface-hover: #efeff2;
 
-  /* Crisp inks with WCAG AA+ contrast */
-  --ink-primary: #f4f6fb;
-  --ink-primary: oklch(0.968 0.008 260);
-  --ink-secondary: #a8b2c7;
-  --ink-secondary: oklch(0.765 0.022 260);
-  --ink-muted: #7c879e;
-  --ink-muted: oklch(0.62 0.022 260);
+  /* Crisp high-contrast inks (Apple typography standard) */
+  --ink-primary: #1d1d1f;
+  --ink-secondary: #6e6e73;
+  --ink-muted: #86868b;
 
-  /* Optical hairlines */
-  --line-subtle: rgba(255, 255, 255, 0.08);
-  --line-subtle: oklch(1 0 0 / 0.085);
-  --line-hover: rgba(255, 255, 255, 0.2);
-  --line-hover: oklch(1 0 0 / 0.2);
+  /* Apple signature interactive blue */
+  --apple-blue: #0071e3;
+  --apple-blue-hover: #0077ed;
+  --apple-link: #0066cc;
 
-  /* Default optical preset: Prism */
-  --accent-a: #7dd3fc;
-  --accent-a: oklch(0.82 0.12 212);
-  --accent-b: #818cf8;
-  --accent-b: oklch(0.69 0.17 268);
-  --accent-c: #e879f9;
-  --accent-c: oklch(0.75 0.17 315);
-  --accent-strong: #93c5fd;
-  --accent-strong: oklch(0.84 0.13 215);
-  --accent-glow: oklch(0.75 0.15 235 / 0.24);
+  /* Liquid glass hairline & elevation */
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(0, 0, 0, 0.065);
+  --glass-highlight: rgba(255, 255, 255, 0.92);
+  --shadow-glass:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 32px -12px rgba(0, 0, 0, 0.09),
+    0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-tile:
+    0 1px 2px rgba(0, 0, 0, 0.03),
+    0 18px 44px -26px rgba(0, 0, 0, 0.14);
 
-  /* Physics-based spring easing with standard fallback */
-  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Smooth Apple physics-like easing */
+  --ease-apple: cubic-bezier(0.28, 0.11, 0.32, 1);
   --ease-spring: linear(
     0,
     0.009,
@@ -71,47 +47,16 @@
     0.723 12.9%,
     0.938 16.7%,
     1.017 18.8%,
-    1.077 21%,
-    1.102 22.8%,
-    1.112 24.7%,
-    1.109 26.8%,
-    1.093 29.4%,
-    1.023 36.6%,
-    0.995 40.9%,
-    0.985 45.2%,
-    0.987 50.6%,
-    1.003 62.5%,
-    1.002 74%,
+    1.055 21.5%,
+    1.042 26%,
+    1.01 34%,
+    0.996 44%,
     1
   );
 }
 
-:root[data-optics="infrared"] {
-  --accent-a: #fdba74;
-  --accent-a: oklch(0.82 0.14 60);
-  --accent-b: #fb7185;
-  --accent-b: oklch(0.71 0.19 18);
-  --accent-c: #c084fc;
-  --accent-c: oklch(0.73 0.17 310);
-  --accent-strong: #fda4af;
-  --accent-strong: oklch(0.82 0.15 35);
-  --accent-glow: oklch(0.72 0.18 25 / 0.24);
-}
-
-:root[data-optics="monochrome"] {
-  --accent-a: #f8fafc;
-  --accent-a: oklch(0.96 0.005 260);
-  --accent-b: #cbd5e1;
-  --accent-b: oklch(0.82 0.01 260);
-  --accent-c: #94a3b8;
-  --accent-c: oklch(0.68 0.012 260);
-  --accent-strong: #ffffff;
-  --accent-strong: oklch(0.98 0 0);
-  --accent-glow: oklch(0.9 0.01 260 / 0.16);
-}
-
 html {
-  background-color: var(--bg-void);
+  background-color: var(--bg-page);
   color: var(--ink-primary);
   font-family: var(--font-sans);
   scroll-behavior: smooth;
@@ -129,18 +74,17 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  background-color: var(--bg-void);
+  background-color: var(--bg-page);
   color: var(--ink-primary);
   overflow-x: clip;
-  position: relative;
 }
 
 ::selection {
-  background: color-mix(in oklch, var(--accent-b) 42%, transparent);
+  background: rgba(0, 113, 227, 0.16);
   color: var(--ink-primary);
 }
 
-/* Visually hidden utility (accessible skip links & screen-reader helpers) */
+/* Visually hidden utility */
 .visually-hidden:where(:not(:focus-within, :active)) {
   position: absolute !important;
   clip-path: inset(50%) !important;
@@ -155,56 +99,28 @@ body {
 
 .skip-link:focus-visible {
   position: fixed;
-  top: 1rem;
-  left: 1rem;
+  top: 0.75rem;
+  left: 0.75rem;
   z-index: 120;
-  padding: 0.65rem 1rem;
+  padding: 0.6rem 1rem;
   border-radius: 999px;
-  background: var(--bg-elevated-strong);
-  border: 1px solid var(--accent-strong);
-  color: var(--ink-primary);
+  background: var(--ink-primary);
+  color: #ffffff;
   font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
-  box-shadow: 0 12px 32px oklch(0 0 0 / 0.55);
 }
 
-/* High-contrast accessible focus ring */
-:where(a:any-link, button, input, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--accent-strong);
+:where(a:any-link, button, input:not(.spotlight-input), [tabindex]):focus-visible {
+  outline: 2px solid var(--apple-blue);
   outline-offset: 3px;
 }
 
-/* Subtle static fallback aura underneath WebGL2 canvas */
-.void-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  pointer-events: none;
-  background:
-    radial-gradient(62% 52% at 18% 14%, color-mix(in oklch, var(--accent-a) 16%, transparent), transparent 72%),
-    radial-gradient(50% 46% at 84% 24%, color-mix(in oklch, var(--accent-b) 15%, transparent), transparent 70%),
-    radial-gradient(54% 48% at 52% 92%, color-mix(in oklch, var(--accent-c) 11%, transparent), transparent 74%),
-    var(--bg-void);
-  transition: background 0.5s ease;
+.spotlight-input:focus-visible {
+  outline: none;
 }
 
-/* Architectural subtle coordinate grid overlay */
-.optical-grid-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.34;
-  background-image:
-    linear-gradient(to right, oklch(1 0 0 / 0.032) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(1 0 0 / 0.032) 1px, transparent 1px);
-  background-size: 72px 72px;
-  mask-image: radial-gradient(ellipse 85% 70% at 50% 25%, black 25%, transparent 95%);
-  -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 25%, black 25%, transparent 95%);
-}
-
-/* Top scroll progress optical filament (native CSS scroll-timeline + JS fallback) */
+/* Ultra-thin subtle top scroll progress bar */
 .scroll-filament {
   position: fixed;
   top: 0;
@@ -215,8 +131,8 @@ body {
   pointer-events: none;
   transform-origin: 0 50%;
   transform: scaleX(0);
-  background: linear-gradient(90deg, var(--accent-a), var(--accent-b), var(--accent-c));
-  box-shadow: 0 0 14px var(--accent-glow);
+  background: linear-gradient(90deg, #0071e3, #5e5ce6, #bf5af2);
+  opacity: 0.8;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -243,13 +159,13 @@ body {
   }
 }
 
-/* Scroll-driven entry depth reveal (progressive enhancement; resting state is always fully visible) */
+/* Scroll-driven gentle lift reveal (resting state is always 100% visible) */
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes optical-reveal {
+    @keyframes apple-reveal {
       from {
-        opacity: 0.12;
-        transform: translateY(28px) scale(0.985);
+        opacity: 0.2;
+        transform: translateY(24px) scale(0.985);
       }
       to {
         opacity: 1;
@@ -258,200 +174,95 @@ body {
     }
 
     .reveal-on-scroll {
-      animation: optical-reveal auto linear both;
+      animation: apple-reveal auto linear both;
       animation-timeline: view();
-      animation-range: entry 4% entry 34%;
+      animation-range: entry 4% entry 30%;
     }
   }
 }
 
-/* Precision glass surface with interactive pointer spotlight border */
-.optical-card {
-  position: relative;
-  border-radius: 1.35rem;
-  border: 1px solid transparent;
-  background:
-    linear-gradient(180deg, oklch(0.175 0.016 265 / 0.86) 0%, oklch(0.145 0.015 265 / 0.82) 100%) padding-box,
-    radial-gradient(
-      340px circle at var(--mouse-x) var(--mouse-y),
-      color-mix(in oklch, var(--card-accent, var(--accent-a)) 52%, oklch(1 0 0 / 0.2)),
-      oklch(1 0 0 / 0.09) 55%
-    ) border-box;
-  backdrop-filter: blur(18px) saturate(135%);
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
-  box-shadow:
-    inset 0 1px 0 oklch(1 0 0 / 0.08),
-    0 24px 60px -28px oklch(0 0 0 / 0.72);
-  transition:
-    box-shadow 0.35s ease,
-    transform 0.55s var(--ease-snappy);
-  transition-timing-function: ease, var(--ease-spring);
-  --mouse-x: 50%;
-  --mouse-y: 0%;
-  --spot-inner: 0px;
-  --spot-outer: 0px;
+/* Apple Liquid Glass surface (floating pill, nav, controls) */
+.liquid-glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  box-shadow: var(--shadow-glass);
 }
 
-.optical-card:hover {
-  box-shadow:
-    inset 0 1px 0 oklch(1 0 0 / 0.14),
-    0 28px 70px -26px oklch(0 0 0 / 0.85),
-    0 0 0 1px color-mix(in oklch, var(--card-accent, var(--accent-a)) 18%, transparent);
-  --spot-inner: 90px;
-  --spot-outer: 290px;
+/* Apple.com signature Product Showcase Tile */
+.apple-tile {
+  position: relative;
+  border-radius: 1.75rem;
+  overflow: hidden;
+  transition:
+    transform 0.55s var(--ease-apple),
+    box-shadow 0.45s var(--ease-apple);
+  transition-timing-function: var(--ease-spring), var(--ease-apple);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .optical-card:hover {
-    transform: translateY(-3px);
+  .apple-tile:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-tile);
   }
-}
-
-.optical-card__sheen {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 0;
-  transition:
-    --spot-inner 0.28s ease-out,
-    --spot-outer 0.28s ease-out;
-  background: radial-gradient(
-    circle at var(--mouse-x) var(--mouse-y),
-    color-mix(in oklch, var(--card-accent, var(--accent-a)) 18%, transparent),
-    transparent 65%
-  );
-  mask-image: radial-gradient(
-    circle at var(--mouse-x) var(--mouse-y),
-    black var(--spot-inner, 0px),
-    transparent var(--spot-outer, 0px)
-  );
-  -webkit-mask-image: radial-gradient(
-    circle at var(--mouse-x) var(--mouse-y),
-    black var(--spot-inner, 0px),
-    transparent var(--spot-outer, 0px)
-  );
-}
-
-.optical-card__rim {
-  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .optical-card,
-  .optical-card__sheen {
-    transition: box-shadow 0.2s ease !important;
+  .apple-tile {
+    transition: none;
   }
 }
 
-/* Signature spinning optical prism pill (clean 1px border-box beam, never covers text) */
-.prism-pill {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  border-radius: 999px;
-  padding: 0.42rem 0.9rem;
-  border: 1px solid oklch(1 0 0 / 0.12);
-  background: oklch(0.145 0.015 265 / 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.03em;
-  color: var(--ink-secondary);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes prism-orbit {
-    from {
-      --beam-angle: 0deg;
-    }
-    to {
-      --beam-angle: 360deg;
-    }
-  }
-
-  .prism-pill--live {
-    border-color: transparent;
-    background:
-      linear-gradient(oklch(0.14 0.015 265 / 0.94), oklch(0.14 0.015 265 / 0.94)) padding-box,
-      conic-gradient(
-        from var(--beam-angle),
-        oklch(1 0 0 / 0.1) 0deg,
-        oklch(1 0 0 / 0.1) 215deg,
-        var(--accent-a) 280deg,
-        var(--accent-c) 325deg,
-        oklch(1 0 0 / 0.1) 360deg
-      ) border-box;
-    animation: prism-orbit 8s linear infinite;
-  }
-
-  :root[data-optics-paused="true"] .prism-pill--live {
-    animation-play-state: paused;
-  }
-}
-
-/* Editorial serif accent gradient */
-.editorial-accent {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  background: linear-gradient(108deg, var(--ink-primary) 12%, var(--accent-a) 55%, var(--accent-c) 98%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Tabular numbers everywhere telemetry / dates appear */
+/* Tabular numbers */
 .tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Native modal dialog top-layer animations & scroll containment (MWG compliant) */
-dialog.optical-dialog {
+/* Native <dialog> — macOS Spotlight Liquid Glass styling (MWG compliant) */
+dialog.liquid-dialog {
   margin: auto;
   padding: 0;
-  border: 1px solid oklch(1 0 0 / 0.14);
-  border-radius: 1.35rem;
-  background: oklch(0.145 0.016 265 / 0.92);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 1.5rem;
+  background: rgba(255, 255, 255, 0.88);
   color: var(--ink-primary);
-  backdrop-filter: blur(26px) saturate(150%);
-  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  backdrop-filter: saturate(190%) blur(32px);
+  -webkit-backdrop-filter: saturate(190%) blur(32px);
   box-shadow:
-    inset 0 1px 0 oklch(1 0 0 / 0.12),
-    0 32px 96px oklch(0 0 0 / 0.78);
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 32px 84px -16px rgba(0, 0, 0, 0.22),
+    0 4px 16px rgba(0, 0, 0, 0.06);
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
-  transition-duration: 0.24s;
-  transition-timing-function: var(--ease-snappy);
+  transition-duration: 0.22s;
+  transition-timing-function: var(--ease-apple);
   transition-behavior: allow-discrete;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  dialog.optical-dialog {
-    transform: translateY(10px) scale(0.97);
+  dialog.liquid-dialog {
+    transform: translateY(8px) scale(0.975);
   }
 }
 
-dialog.optical-dialog:modal {
+dialog.liquid-dialog:modal {
   overscroll-behavior: contain;
 }
 
-dialog.optical-dialog::backdrop {
+dialog.liquid-dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: oklch(0.06 0.01 265 / 0);
+  background-color: rgba(29, 29, 31, 0);
   backdrop-filter: blur(0px);
   -webkit-backdrop-filter: blur(0px);
   transition-property: background-color, backdrop-filter, display, overlay;
-  transition-duration: 0.24s;
+  transition-duration: 0.22s;
   transition-timing-function: ease-out;
   transition-behavior: allow-discrete;
 }
 
-dialog.optical-dialog[open]:where(:not([data-closing])) {
+dialog.liquid-dialog[open]:where(:not([data-closing])) {
   opacity: 1;
 
   @starting-style {
@@ -462,31 +273,30 @@ dialog.optical-dialog[open]:where(:not([data-closing])) {
     transform: translateY(0) scale(1);
 
     @starting-style {
-      transform: translateY(10px) scale(0.97);
+      transform: translateY(8px) scale(0.975);
     }
   }
 }
 
-dialog.optical-dialog[open]:where(:not([data-closing]))::backdrop {
-  background-color: oklch(0.05 0.012 265 / 0.72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+dialog.liquid-dialog[open]:where(:not([data-closing]))::backdrop {
+  background-color: rgba(29, 29, 31, 0.28);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 
   @starting-style {
-    background-color: oklch(0.06 0.01 265 / 0);
+    background-color: rgba(29, 29, 31, 0);
     backdrop-filter: blur(0px);
     -webkit-backdrop-filter: blur(0px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  dialog.optical-dialog,
-  dialog.optical-dialog::backdrop {
+  dialog.liquid-dialog,
+  dialog.liquid-dialog::backdrop {
     transition-duration: 0.1s;
   }
 }
 
-/* Interactive target sizing for coarse touch devices */
 @media (pointer: coarse) {
   .tap-target {
     min-block-size: 44px;
@@ -494,33 +304,12 @@ dialog.optical-dialog[open]:where(:not([data-closing]))::backdrop {
   }
 }
 
-/* Live edge status pulse dot (calm, well below flash threshold) */
-.status-dot {
+/* Calm live edge status indicator */
+.edge-dot {
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: var(--accent-a);
-  box-shadow: 0 0 10px var(--accent-a);
+  background: #34c759;
+  box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.16);
   flex-shrink: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes slow-breathe {
-    0%, 100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 0.45;
-      transform: scale(0.86);
-    }
-  }
-
-  .status-dot--live {
-    animation: slow-breathe 3.2s ease-in-out infinite;
-  }
-
-  :root[data-optics-paused="true"] .status-dot--live {
-    animation-play-state: paused;
-  }
 }

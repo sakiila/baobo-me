@@ -1,7 +1,6 @@
 ---
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
-import '@fontsource/instrument-serif/latin-400-italic.css';
 import '../styles/global.css';
 import { PROFILE } from '../data/profile';
 
@@ -12,8 +11,8 @@ interface Props {
 }
 
 const {
-  title = `${PROFILE.name} — ${PROFILE.tagline}`,
-  description = PROFILE.bio,
+  title = `${PROFILE.name} — ${PROFILE.domain}`,
+  description = PROFILE.seoDescription,
   canonicalPath = '/',
 } = Astro.props;
 
@@ -34,15 +33,15 @@ const structuredData = {
         '@type': 'Organization',
         name: 'MoeGo',
       },
-      sameAs: [PROFILE.githubUrl, PROFILE.writing.url],
-      description: PROFILE.bio,
+      sameAs: [PROFILE.githubUrl, PROFILE.blogUrl],
+      description: PROFILE.seoDescription,
     },
     {
       '@type': 'WebSite',
       '@id': `${PROFILE.siteUrl}/#website`,
       url: PROFILE.siteUrl,
       name: PROFILE.name,
-      description: PROFILE.bio,
+      description: PROFILE.seoDescription,
       author: { '@id': `${PROFILE.siteUrl}/#person` },
       inLanguage: 'en',
     },
@@ -51,17 +50,16 @@ const structuredData = {
 ---
 
 <!doctype html>
-<html lang="en" data-optics="prism" data-optics-paused="false">
+<html lang="en" data-motion-paused="false">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#05060a" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- Open Graph / Social -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={title} />
@@ -74,18 +72,13 @@ const structuredData = {
 
     <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 
-    <!-- Synchronously restore saved optical preset before first paint -->
     <script is:inline>
       (() => {
         try {
-          const preset = localStorage.getItem('baobo-optics-preset');
-          if (preset === 'prism' || preset === 'infrared' || preset === 'monochrome') {
-            document.documentElement.dataset.optics = preset;
-          }
           const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          const paused = localStorage.getItem('baobo-optics-paused');
-          if (reduced || paused === 'true') {
-            document.documentElement.dataset.opticsPaused = 'true';
+          const saved = localStorage.getItem('baobo-motion-paused');
+          if (reduced || saved === 'true') {
+            document.documentElement.dataset.motionPaused = 'true';
           }
         } catch {}
       })();
@@ -93,23 +86,15 @@ const structuredData = {
   </head>
   <body>
     <a href="#main-content" class="skip-link visually-hidden">Skip to content</a>
-
     <div id="scroll-filament" class="scroll-filament" aria-hidden="true"></div>
-    <div class="void-backdrop" aria-hidden="true"></div>
-    <canvas
-      id="optical-canvas"
-      class="pointer-events-none fixed inset-0 -z-10 h-full w-full"
-      aria-hidden="true"
-    ></canvas>
-    <div class="optical-grid-overlay" aria-hidden="true"></div>
 
     <slot />
 
     <div id="live-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
     <div
-      id="optical-toast"
+      id="apple-toast"
       data-visible="false"
-      class="pointer-events-none fixed bottom-6 left-1/2 z-80 -translate-x-1/2 translate-y-2 rounded-full border border-white/15 bg-[oklch(0.16_0.016_265/0.92)] px-4 py-2 font-mono text-xs text-[var(--ink-primary)] opacity-0 shadow-2xl backdrop-blur-xl transition-all duration-250 data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100"
+      class="liquid-glass pointer-events-none fixed bottom-6 left-1/2 z-80 -translate-x-1/2 translate-y-2 rounded-full px-4 py-2 text-xs font-medium text-[var(--ink-primary)] opacity-0 transition-all duration-250 data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100"
       aria-hidden="true"
     ></div>
 

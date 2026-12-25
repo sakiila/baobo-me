@@ -1,4 +1,4 @@
-import { initOpticalCanvas, type OpticalPreset } from './optical-canvas';
+import { initLiquidGlass } from './liquid-glass';
 
 interface TelemetryPayload {
   colo: string;
@@ -6,28 +6,13 @@ interface TelemetryPayload {
   city: string;
   httpProtocol: string;
   tlsVersion: string;
-  asnOrg: string;
-  timestamp: string;
   runtime: 'cloudflare-edge' | 'local-dev';
 }
 
 interface GithubPayload {
-  username: string;
   publicRepos: number;
-  followers: number;
   totalStars: number;
   latestPushAt: string | null;
-  recentRepos: Array<{
-    name: string;
-    description: string;
-    language: string | null;
-    stars: number;
-    url: string;
-    pushedAt: string;
-  }>;
-  activityBars: number[];
-  cached: boolean;
-  fallback?: boolean;
 }
 
 // --- Top-layer exit transition support probe (MWG compliant) ---
@@ -69,7 +54,6 @@ async function closeDialogSmoothly(dialog: HTMLDialogElement): Promise<void> {
 }
 
 function attachDialogFallbacks(dialog: HTMLDialogElement): void {
-  // Smooth cancel (Esc) exit on browsers lacking overlay/discrete display transition
   dialog.addEventListener('cancel', (event) => {
     if (!supportsTopLayerExit()) {
       event.preventDefault();
@@ -77,7 +61,6 @@ function attachDialogFallbacks(dialog: HTMLDialogElement): void {
     }
   });
 
-  // Light-dismiss fallback for browsers without closedby="any" (e.g. Safari)
   if (!('closedBy' in HTMLDialogElement.prototype)) {
     const isOutside = (e: PointerEvent) => {
       const r = dialog.getBoundingClientRect();
@@ -100,7 +83,7 @@ function attachDialogFallbacks(dialog: HTMLDialogElement): void {
   });
 }
 
-// --- Announcer & subtle visual toast ---
+// --- Status toast & live region ---
 let toastTimer = 0;
 function announceStatus(message: string): void {
   const region = document.getElementById('live-status');
@@ -111,152 +94,73 @@ function announceStatus(message: string): void {
     });
   }
 
-  const toast = document.getElementById('optical-toast');
+  const toast = document.getElementById('apple-toast');
   if (toast) {
     toast.textContent = message;
     toast.dataset.visible = 'true';
     window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(() => {
       toast.dataset.visible = 'false';
-    }, 2600);
+    }, 2400);
   }
 }
 
-// --- Optical preset & WCAG 2.2.2 motion pause controls ---
-const PRESET_ORDER: OpticalPreset[] = ['prism', 'infrared', 'monochrome'];
-const PRESET_LABELS: Record<OpticalPreset, string> = {
-  prism: 'Prism',
-  infrared: 'Infrared',
-  monochrome: 'Monochrome',
-};
-
-function applyPreset(preset: OpticalPreset, notify = true): void {
-  document.documentElement.dataset.optics = preset;
+async function copyText(text: string, label: string): Promise<void> {
   try {
-    localStorage.setItem('baobo-optics-preset', preset);
+    await navigator.clipboard.writeText(text);
+    announceStatus(`${label} copied`);
   } catch {
-    // ignore storage failures
-  }
-  window.dispatchEvent(new CustomEvent<OpticalPreset>('optics:preset', { detail: preset }));
-
-  document.querySelectorAll<HTMLElement>('[data-preset-label]').forEach((el) => {
-    el.textContent = PRESET_LABELS[preset];
-  });
-  document.querySelectorAll<HTMLButtonElement>('[data-set-preset]').forEach((btn) => {
-    const active = btn.dataset.setPreset === preset;
-    btn.dataset.active = String(active);
-  });
-
-  if (notify) {
-    announceStatus(`Optical mode set to ${PRESET_LABELS[preset]}`);
+    announceStatus(`Unable to copy ${label}`);
   }
 }
 
+// --- Apple-style circular pause / play control (WCAG 2.2.2) ---
 function applyPausedState(paused: boolean, notify = true): void {
-  document.documentElement.dataset.opticsPaused = String(paused);
+  document.documentElement.dataset.motionPaused = String(paused);
   try {
-    localStorage.setItem('baobo-optics-paused', String(paused));
+    localStorage.setItem('baobo-motion-paused', String(paused));
   } catch {
-    // ignore storage failures
+    // ignore storage errors
   }
-  window.dispatchEvent(new CustomEvent<boolean>('optics:paused', { detail: paused }));
+  window.dispatchEvent(new CustomEvent<boolean>('motion:paused', { detail: paused }));
 
-  document.querySelectorAll<HTMLButtonElement>('[data-toggle-optics]').forEach((btn) => {
-    const labelSpan = btn.querySelector<HTMLElement>('[data-toggle-label]');
-    const nextText = paused ? 'Resume optics' : 'Pause optics';
-    if (labelSpan) {
-      labelSpan.textContent = paused ? 'Resume' : 'Pause';
-    }
-    btn.setAttribute('aria-label', nextText);
+  document.querySelectorAll<HTMLButtonElement>('[data-toggle-motion]').forEach((btn) => {
+    const pauseIcon = btn.querySelector<SVGElement>('[data-icon-pause]');
+    const playIcon = btn.querySelector<SVGElement>('[data-icon-play]');
+    if (pauseIcon) pauseIcon.style.display = paused ? 'none' : 'block';
+    if (playIcon) playIcon.style.display = paused ? 'block' : 'none';
+    btn.setAttribute('aria-label', paused ? 'Play Liquid Glass animation' : 'Pause Liquid Glass animation');
   });
 
   if (notify) {
-    announceStatus(paused ? 'Background optical motion paused' : 'Background optical motion resumed');
+    announceStatus(paused ? 'Animation paused' : 'Animation playing');
   }
 }
 
-function initOpticalControls(): void {
+function initMotionControls(): void {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let initialPreset: OpticalPreset = 'prism';
   let initialPaused = reducedMotion;
 
   try {
-    const savedPreset = localStorage.getItem('baobo-optics-preset');
-    if (savedPreset === 'prism' || savedPreset === 'infrared' || savedPreset === 'monochrome') {
-      initialPreset = savedPreset;
-    }
-    const savedPaused = localStorage.getItem('baobo-optics-paused');
-    if (!reducedMotion && (savedPaused === 'true' || savedPaused === 'false')) {
-      initialPaused = savedPaused === 'true';
+    const saved = localStorage.getItem('baobo-motion-paused');
+    if (!reducedMotion && (saved === 'true' || saved === 'false')) {
+      initialPaused = saved === 'true';
     }
   } catch {
-    // ignore storage failures
+    // ignore
   }
 
-  applyPreset(initialPreset, false);
   applyPausedState(initialPaused, false);
 
-  document.querySelectorAll<HTMLButtonElement>('[data-cycle-preset]').forEach((btn) => {
+  document.querySelectorAll<HTMLButtonElement>('[data-toggle-motion]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const current = (document.documentElement.dataset.optics as OpticalPreset) || 'prism';
-      const next = PRESET_ORDER[(PRESET_ORDER.indexOf(current) + 1) % PRESET_ORDER.length];
-      applyPreset(next, true);
-    });
-  });
-
-  document.querySelectorAll<HTMLButtonElement>('[data-toggle-optics]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const currentlyPaused = document.documentElement.dataset.opticsPaused === 'true';
+      const currentlyPaused = document.documentElement.dataset.motionPaused === 'true';
       applyPausedState(!currentlyPaused, true);
     });
   });
 }
 
-// --- Pointer spotlight tracking without layout thrashing ---
-function initOpticalCards(): void {
-  const cards = Array.from(document.querySelectorAll<HTMLElement>('.optical-card'));
-  if (cards.length === 0) return;
-
-  const rects = new WeakMap<HTMLElement, DOMRect>();
-  const observer = new ResizeObserver((entries) => {
-    for (const entry of entries) {
-      rects.set(entry.target as HTMLElement, entry.target.getBoundingClientRect());
-    }
-  });
-
-  const refreshRect = (el: HTMLElement) => {
-    const rect = el.getBoundingClientRect();
-    rects.set(el, rect);
-    return rect;
-  };
-
-  for (const card of cards) {
-    observer.observe(card);
-    card.addEventListener('pointerenter', () => {
-      refreshRect(card);
-    });
-    card.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'touch') return;
-      const rect = rects.get(card) ?? refreshRect(card);
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      card.style.setProperty('--mouse-x', `${x.toFixed(1)}px`);
-      card.style.setProperty('--mouse-y', `${y.toFixed(1)}px`);
-    });
-  }
-
-  window.addEventListener(
-    'scroll',
-    () => {
-      for (const card of cards) {
-        rects.delete(card);
-      }
-    },
-    { passive: true }
-  );
-}
-
-// --- Scroll progress fallback only where CSS scroll-timeline is unsupported ---
+// --- Scroll progress fallback only when CSS scroll-timeline is unsupported ---
 function initScrollFilamentFallback(): void {
   if (
     window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
@@ -264,7 +168,6 @@ function initScrollFilamentFallback(): void {
   ) {
     return;
   }
-
   const filament = document.getElementById('scroll-filament');
   if (!filament) return;
 
@@ -275,7 +178,6 @@ function initScrollFilamentFallback(): void {
     const ratio = Math.min(1, Math.max(0, window.scrollY / scrollable));
     filament.style.transform = `scaleX(${ratio})`;
   };
-
   window.addEventListener(
     'scroll',
     () => {
@@ -289,17 +191,7 @@ function initScrollFilamentFallback(): void {
   update();
 }
 
-// --- Copy helper ---
-async function copyText(text: string, label: string): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(text);
-    announceStatus(`${label} copied to clipboard`);
-  } catch {
-    announceStatus(`Unable to copy ${label}`);
-  }
-}
-
-// --- Native <dialog> Command Palette (⌘K) ---
+// --- Spotlight Command Palette (<dialog>) ---
 function initCommandPalette(): void {
   const dialog = document.getElementById('command-palette') as HTMLDialogElement | null;
   if (!dialog) return;
@@ -344,9 +236,7 @@ function initCommandPalette(): void {
       );
       group.hidden = !hasVisible;
     }
-    if (emptyState) {
-      emptyState.hidden = shown > 0;
-    }
+    if (emptyState) emptyState.hidden = shown > 0;
     activeIndex = 0;
     syncSelection();
   };
@@ -368,18 +258,16 @@ function initCommandPalette(): void {
 
     if (action === 'scroll') {
       const target = document.querySelector(value);
-      target?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      target?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      });
     } else if (action === 'external') {
       window.open(value, '_blank', 'noopener,noreferrer');
-    } else if (action === 'preset') {
-      if (value === 'prism' || value === 'infrared' || value === 'monochrome') {
-        applyPreset(value, true);
-      }
-    } else if (action === 'toggle-optics') {
-      const currentlyPaused = document.documentElement.dataset.opticsPaused === 'true';
+    } else if (action === 'toggle-motion') {
+      const currentlyPaused = document.documentElement.dataset.motionPaused === 'true';
       applyPausedState(!currentlyPaused, true);
     } else if (action === 'copy') {
-      await copyText(value, item.dataset.cmdCopyLabel || 'Value');
+      await copyText(value, item.dataset.cmdCopyLabel || 'Link');
     }
   };
 
@@ -407,9 +295,7 @@ function initCommandPalette(): void {
     });
   });
 
-  input?.addEventListener('input', () => {
-    filterItems(input.value);
-  });
+  input?.addEventListener('input', () => filterItems(input.value));
 
   dialog.addEventListener('keydown', (e) => {
     const visible = getVisibleItems();
@@ -425,11 +311,9 @@ function initCommandPalette(): void {
         activeIndex = (activeIndex - 1 + visible.length) % visible.length;
         syncSelection();
       }
-    } else if (e.key === 'Enter' && visible[activeIndex]) {
-      if (document.activeElement === input) {
-        e.preventDefault();
-        void runAction(visible[activeIndex]);
-      }
+    } else if (e.key === 'Enter' && visible[activeIndex] && document.activeElement === input) {
+      e.preventDefault();
+      void runAction(visible[activeIndex]);
     }
   });
 
@@ -445,30 +329,23 @@ function initCommandPalette(): void {
   });
 }
 
-// --- Native <dialog> Photography EXIF Lightbox ---
+// --- Photography EXIF Lightbox (<dialog>) ---
 interface PhotoMeta {
   id: string;
   frameNumber: string;
   title: string;
-  caption: string;
   location: string;
   year: string;
   exif: {
-    camera: string;
     lens: string;
-    focalLength: string;
     aperture: string;
     shutter: string;
     iso: string;
   };
   imageSrc?: string;
   alt: string;
-  platePalette: {
-    primary: string;
-    secondary: string;
-    accent: string;
-    angle: number;
-  };
+  plateGradient: string;
+  plateAccent: string;
 }
 
 function initPhotoLightbox(): void {
@@ -486,13 +363,9 @@ function initPhotoLightbox(): void {
   }
 
   let currentIndex = 0;
-
   const titleEl = dialog.querySelector<HTMLElement>('[data-lb-title]');
-  const frameEl = dialog.querySelector<HTMLElement>('[data-lb-frame]');
-  const captionEl = dialog.querySelector<HTMLElement>('[data-lb-caption]');
-  const locationEl = dialog.querySelector<HTMLElement>('[data-lb-location]');
+  const metaEl = dialog.querySelector<HTMLElement>('[data-lb-meta]');
   const exifEl = dialog.querySelector<HTMLElement>('[data-lb-exif]');
-  const visualEl = dialog.querySelector<HTMLElement>('[data-lb-visual]');
   const imgEl = dialog.querySelector<HTMLImageElement>('[data-lb-img]');
   const plateEl = dialog.querySelector<HTMLElement>('[data-lb-plate]');
   const counterEl = dialog.querySelector<HTMLElement>('[data-lb-counter]');
@@ -503,12 +376,12 @@ function initPhotoLightbox(): void {
     if (!item) return;
 
     if (titleEl) titleEl.textContent = item.title;
-    if (frameEl) frameEl.textContent = item.frameNumber;
-    if (captionEl) captionEl.textContent = item.caption;
-    if (locationEl) locationEl.textContent = `${item.location} · ${item.year}`;
-    if (counterEl) counterEl.textContent = `${String(currentIndex + 1).padStart(2, '0')} / ${String(photos.length).padStart(2, '0')}`;
+    if (metaEl) metaEl.textContent = `${item.location} · ${item.year}`;
+    if (counterEl) {
+      counterEl.textContent = `${item.frameNumber} / ${String(photos.length).padStart(2, '0')}`;
+    }
     if (exifEl) {
-      exifEl.textContent = `${item.exif.camera} · ${item.exif.lens} · ${item.exif.aperture} · ${item.exif.shutter} · ${item.exif.iso}`;
+      exifEl.textContent = `${item.exif.lens} · ${item.exif.aperture} · ${item.exif.shutter} · ${item.exif.iso}`;
     }
 
     if (item.imageSrc && imgEl && plateEl) {
@@ -519,20 +392,14 @@ function initPhotoLightbox(): void {
     } else if (plateEl && imgEl) {
       imgEl.hidden = true;
       plateEl.hidden = false;
-      plateEl.style.setProperty('--plate-primary', item.platePalette.primary);
-      plateEl.style.setProperty('--plate-secondary', item.platePalette.secondary);
-      plateEl.style.setProperty('--plate-accent', item.platePalette.accent);
-      plateEl.style.setProperty('--plate-angle', `${item.platePalette.angle}deg`);
-      if (visualEl) {
-        visualEl.setAttribute('aria-label', item.alt);
-      }
+      plateEl.style.background = item.plateGradient;
+      plateEl.style.setProperty('--plate-accent', item.plateAccent);
     }
   };
 
   document.querySelectorAll<HTMLButtonElement>('[data-photo-trigger]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const idx = Number(btn.dataset.photoTrigger || '0');
-      renderPhoto(idx);
+      renderPhoto(Number(btn.dataset.photoTrigger || '0'));
       dialog.showModal();
     });
   });
@@ -560,144 +427,68 @@ function initPhotoLightbox(): void {
   });
 }
 
-// --- Direct copy buttons ---
 function initCopyButtons(): void {
   document.querySelectorAll<HTMLButtonElement>('[data-copy-text]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const text = btn.dataset.copyText || '';
-      const label = btn.dataset.copyLabel || 'Text';
+      const label = btn.dataset.copyLabel || 'Link';
       if (text) void copyText(text, label);
     });
   });
 }
 
-// --- Live Cloudflare Edge Telemetry + Cached GitHub Pulse ---
-function formatRelativeDay(iso: string | null): string {
-  if (!iso) return 'Recently active';
-  const diffMs = Date.now() - new Date(iso).getTime();
-  const days = Math.max(0, Math.floor(diffMs / 86_400_000));
+// --- Quiet single-line Cloudflare Edge telemetry & GitHub pulse ---
+function formatRelative(iso: string | null): string {
+  if (!iso) return 'Active';
+  const days = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000));
   if (days === 0) return 'Active today';
   if (days === 1) return 'Active yesterday';
   if (days < 30) return `Active ${days}d ago`;
-  const months = Math.floor(days / 30);
-  return `Active ${months}mo ago`;
+  return `Active ${Math.floor(days / 30)}mo ago`;
 }
 
-async function hydrateEdgeTelemetry(): Promise<void> {
+async function hydrateEdgeStatus(): Promise<void> {
   const start = performance.now();
   try {
-    const res = await fetch('/api/telemetry', {
-      headers: { Accept: 'application/json' },
-    });
+    const res = await fetch('/api/telemetry', { headers: { Accept: 'application/json' } });
     if (!res.ok) return;
     const data = (await res.json()) as TelemetryPayload;
     const rtt = Math.max(1, Math.round(performance.now() - start));
-
-    const summary =
+    const label =
       data.runtime === 'cloudflare-edge'
-        ? `EDGE · ${data.colo} · ${data.httpProtocol.toUpperCase()} · ${rtt}ms`
-        : `EDGE · ${data.colo} · ${rtt}ms`;
-
-    document.querySelectorAll<HTMLElement>('[data-edge-summary]').forEach((el) => {
-      el.textContent = summary;
+        ? `Cloudflare Edge · ${data.colo} · ${rtt}ms`
+        : `Cloudflare Edge · ${data.colo} · ${rtt}ms`;
+    document.querySelectorAll<HTMLElement>('[data-edge-line]').forEach((el) => {
+      el.textContent = label;
     });
-
-    const locEl = document.querySelector<HTMLElement>('[data-edge-location]');
-    if (locEl) {
-      const place = [data.city, data.country].filter((v) => v && v !== 'UNKNOWN').join(', ');
-      locEl.textContent = place ? `Served via ${data.colo} (${place})` : `Served via Cloudflare ${data.colo}`;
-    }
-
-    const protoEl = document.querySelector<HTMLElement>('[data-edge-proto]');
-    if (protoEl) {
-      protoEl.textContent = `${data.httpProtocol.toUpperCase()} · ${data.tlsVersion}`;
-    }
   } catch {
-    // Graceful static state already rendered in HTML
+    // Keep clean static default
   }
 }
 
-async function hydrateGithubPulse(): Promise<void> {
+async function hydrateGithubLine(): Promise<void> {
   try {
-    const res = await fetch('/api/github', {
-      headers: { Accept: 'application/json' },
-    });
+    const res = await fetch('/api/github', { headers: { Accept: 'application/json' } });
     if (!res.ok) return;
     const data = (await res.json()) as GithubPayload;
-
-    const reposEl = document.querySelector<HTMLElement>('[data-gh-repos]');
-    if (reposEl && data.publicRepos > 0) {
-      reposEl.textContent = String(data.publicRepos);
-    }
-
-    const starsEl = document.querySelector<HTMLElement>('[data-gh-stars]');
-    if (starsEl && data.totalStars >= 0) {
-      starsEl.textContent = String(data.totalStars);
-    }
-
-    const freshnessEl = document.querySelector<HTMLElement>('[data-gh-freshness]');
-    if (freshnessEl) {
-      freshnessEl.textContent = formatRelativeDay(data.latestPushAt);
-    }
-
-    const barsContainer = document.querySelector<HTMLElement>('[data-gh-bars]');
-    if (barsContainer && Array.isArray(data.activityBars) && data.activityBars.length > 0) {
-      const bars = barsContainer.querySelectorAll<HTMLElement>('[data-gh-bar]');
-      bars.forEach((bar, i) => {
-        const val = data.activityBars[i] ?? 0.25;
-        const pct = Math.max(18, Math.min(100, Math.round(val * 100)));
-        bar.style.height = `${pct}%`;
-        bar.style.opacity = String(0.32 + val * 0.68);
-      });
-    }
-
-    const recentList = document.querySelector<HTMLElement>('[data-gh-recent]');
-    if (recentList && Array.isArray(data.recentRepos) && data.recentRepos.length > 0) {
-      recentList.replaceChildren();
-      for (const repo of data.recentRepos.slice(0, 3)) {
-        const li = document.createElement('li');
-        const link = document.createElement('a');
-        link.href = repo.url;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.className =
-          'group flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-xs transition-colors hover:bg-white/[0.05]';
-
-        const left = document.createElement('span');
-        left.className = 'flex items-center gap-2 truncate text-[var(--ink-primary)] group-hover:text-[var(--accent-a)]';
-        const dot = document.createElement('span');
-        dot.className = 'h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-a)] opacity-75';
-        dot.setAttribute('aria-hidden', 'true');
-        const name = document.createElement('span');
-        name.className = 'truncate font-mono';
-        name.textContent = repo.name;
-        left.append(dot, name);
-
-        const right = document.createElement('span');
-        right.className = 'shrink-0 font-mono text-[11px] text-[var(--ink-muted)] tabular';
-        right.textContent = repo.language || 'Code';
-
-        link.append(left, right);
-        li.append(link);
-        recentList.append(li);
-      }
+    const el = document.querySelector<HTMLElement>('[data-github-line]');
+    if (el && data.publicRepos > 0) {
+      el.textContent = `${data.publicRepos} public repos · ${data.totalStars} stars · ${formatRelative(data.latestPushAt)}`;
     }
   } catch {
-    // Keep server-rendered baseline silently
+    // Keep clean static default
   }
 }
 
-// --- Boot ---
 const boot = () => {
-  initOpticalControls();
-  initOpticalCanvas();
-  initOpticalCards();
+  initMotionControls();
+  initLiquidGlass();
   initScrollFilamentFallback();
   initCommandPalette();
   initPhotoLightbox();
   initCopyButtons();
-  void hydrateEdgeTelemetry();
-  void hydrateGithubPulse();
+  void hydrateEdgeStatus();
+  void hydrateGithubLine();
 };
 
 if (document.readyState === 'loading') {
