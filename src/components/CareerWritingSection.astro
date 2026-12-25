@@ -1,31 +1,81 @@
 ---
 import { PROFILE } from '../data/profile';
 
-const activeSocials = PROFILE.socials.filter((item) => item.enabled !== false);
+// Only surface additional social channels (X, Instagram, LinkedIn, etc.) here;
+// GitHub and Blog have dedicated curated entries below so nothing is ever duplicated.
+const extraSocials = PROFILE.socials.filter(
+  (item) => item.enabled !== false && item.id !== 'github' && item.id !== 'blog'
+);
 ---
 
 <section id="about" class="scroll-mt-20 px-5 py-20 sm:px-8 sm:py-28">
   <div class="mx-auto max-w-[1260px]">
     <div class="hairline mb-16"></div>
 
-    <div class="grid gap-12 lg:grid-cols-12 lg:gap-10">
-      <div class="lg:col-span-4">
-        <h2 class="font-display m-0 text-[2.4rem] leading-[1.05] font-medium tracking-[-0.036em] text-[var(--ink-primary)] sm:text-[3.35rem]">
-          About
-        </h2>
+    <div class="grid gap-14 lg:grid-cols-12 lg:gap-10">
+      <!-- Left narrative column: identity summary + direct contact action -->
+      <div class="flex flex-col justify-between gap-8 lg:col-span-5">
+        <div>
+          <h2 class="font-display m-0 text-[2.4rem] leading-[1.05] font-medium tracking-[-0.036em] text-[var(--ink-primary)] sm:text-[3.35rem]">
+            About
+          </h2>
+          <p class="mt-5 mb-0 max-w-[34ch] text-[1.0625rem] leading-[1.6] text-[var(--ink-secondary)]">
+            Software engineer at{' '}
+            <a
+              href="https://www.moego.pet"
+              target="_blank"
+              rel="noopener noreferrer"
+              translate="no"
+              class="text-[var(--ink-primary)] no-underline hover:text-[var(--accent)] hover:underline"
+            >MoeGo</a>, crafting independent web products on Cloudflare Workers and photographing light and architecture after dark.
+          </p>
+        </div>
+
+        <div id="contact" class="scroll-mt-24 flex flex-wrap items-center gap-3">
+          {
+            PROFILE.email ? (
+              <>
+                <a
+                  href={`mailto:${PROFILE.email}`}
+                  class="tactile-btn tap-target inline-flex min-h-10 items-center rounded-full bg-[var(--ink-primary)] px-5 py-2 text-[14px] font-medium text-white no-underline hover:opacity-85"
+                >
+                  Send email
+                </a>
+                <button
+                  type="button"
+                  data-copy-text={PROFILE.email}
+                  data-copy-label="Email"
+                  class="tactile-btn tap-target inline-flex min-h-10 cursor-pointer items-center rounded-full border-0 bg-[var(--bg-surface)] px-5 py-2 text-[14px] font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-surface-hover)]"
+                >
+                  Copy email
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                data-copy-text={PROFILE.siteUrl}
+                data-copy-label="baobo.me"
+                class="tactile-btn tap-target inline-flex min-h-10 cursor-pointer items-center rounded-full border-0 bg-[var(--bg-surface)] px-5 py-2 text-[14px] font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-surface-hover)]"
+              >
+                Copy baobo.me
+              </button>
+            )
+          }
+        </div>
       </div>
 
-      <div class="grid gap-12 sm:grid-cols-3 lg:col-span-8">
+      <!-- Right structured two-column index with clean breathing room -->
+      <div class="grid gap-12 sm:grid-cols-2 lg:col-span-6 lg:col-start-7">
         <!-- Experience -->
         <div>
           <h3 class="m-0 text-[13px] font-medium text-[var(--ink-muted)]">
             Experience
           </h3>
-          <ul role="list" class="m-0 mt-6 list-none space-y-6 p-0">
+          <ul role="list" class="m-0 mt-6 list-none space-y-7 p-0">
             {
               PROFILE.experiences.map((exp) => (
                 <li>
-                  <p class="font-display m-0 text-[18px] font-medium tracking-[-0.022em] text-[var(--ink-primary)]">
+                  <p class="font-display m-0 text-[19px] font-medium tracking-[-0.022em] text-[var(--ink-primary)]">
                     {exp.role}
                   </p>
                   <p class="mt-1.5 mb-0 text-[15px] text-[var(--ink-secondary)]">
@@ -39,7 +89,9 @@ const activeSocials = PROFILE.socials.filter((item) => item.enabled !== false);
                       >{exp.organization}</a>
                     ) : (
                       exp.organization
-                    )}, {exp.period}
+                    )}
+                    <span class="mx-1.5 text-[var(--ink-muted)]">·</span>
+                    <span>{exp.period}</span>
                   </p>
                 </li>
               ))
@@ -47,104 +99,74 @@ const activeSocials = PROFILE.socials.filter((item) => item.enabled !== false);
           </ul>
         </div>
 
-        <!-- Writing & Code -->
+        <!-- Elsewhere (single unified list: GitHub, Blog, plus any future enabled socials) -->
         <div>
           <h3 class="m-0 text-[13px] font-medium text-[var(--ink-muted)]">
-            Writing and code
+            Elsewhere
           </h3>
-          <div class="mt-6 space-y-6">
-            <div>
-              <a
-                href={PROFILE.blogUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="font-display inline-flex items-baseline gap-1.5 text-[18px] font-medium tracking-[-0.022em] text-[var(--ink-primary)] no-underline hover:text-[var(--accent)] hover:underline"
-              >
-                <span>Blog</span>
-                <span class="font-sans text-[14px] font-normal text-[var(--ink-muted)]" lang="zh-CN">
-                  {PROFILE.blogNativeName}
-                </span>
-              </a>
-              <p class="mt-1.5 mb-0 text-[15px] text-[var(--ink-secondary)]">
-                Technical notes archived at <span translate="no">blog.baobo.me</span>
-              </p>
-            </div>
-
-            <div>
+          <ul role="list" class="m-0 mt-6 list-none space-y-7 p-0">
+            <li>
               <a
                 href={PROFILE.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 translate="no"
-                class="font-display inline-flex items-center text-[18px] font-medium tracking-[-0.022em] text-[var(--ink-primary)] no-underline hover:text-[var(--accent)] hover:underline"
+                class="font-display group inline-flex items-center gap-1.5 text-[19px] font-medium tracking-[-0.022em] text-[var(--ink-primary)] no-underline hover:text-[var(--accent)]"
               >
-                GitHub @{PROFILE.handle}
+                <span>GitHub</span>
+                <span class="font-sans text-[14px] font-normal text-[var(--ink-muted)] group-hover:text-[var(--accent)]">
+                  @{PROFILE.handle}
+                </span>
+                <svg class="h-3.5 w-3.5 text-[var(--ink-muted)] transition-transform duration-250 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent)]" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4.5 11.5 11.5 4.5m0 0H6m5.5 0V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
               </a>
-              <p data-github-line class="mt-1.5 mb-0 text-[15px] text-[var(--ink-secondary)] tabular">
+              <p data-github-line class="mt-1.5 mb-0 text-[15px] leading-relaxed text-[var(--ink-secondary)] tabular">
                 Public repositories and open-source tools
               </p>
-            </div>
-          </div>
-        </div>
+            </li>
 
-        <!-- Contact -->
-        <div id="contact" class="scroll-mt-20">
-          <h3 class="m-0 text-[13px] font-medium text-[var(--ink-muted)]">
-            Contact
-          </h3>
-          <div class="mt-6 space-y-5">
-            <ul role="list" class="m-0 list-none space-y-3 p-0">
-              {
-                activeSocials.map((link) => (
-                  <li>
-                    <a
-                      href={link.href}
-                      target={link.external ? '_blank' : undefined}
-                      rel={link.external ? 'noopener noreferrer' : undefined}
-                      class="inline-flex items-baseline gap-2 text-[16px] font-medium text-[var(--accent)] no-underline hover:underline"
-                    >
-                      <span>{link.label}</span>
-                      <span translate="no" class="text-[14px] font-normal text-[var(--ink-muted)]">
-                        {link.handle}
-                      </span>
-                    </a>
-                  </li>
-                ))
-              }
-            </ul>
+            <li>
+              <a
+                href={PROFILE.blogUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-display group inline-flex items-center gap-1.5 text-[19px] font-medium tracking-[-0.022em] text-[var(--ink-primary)] no-underline hover:text-[var(--accent)]"
+              >
+                <span>Blog</span>
+                <span class="font-sans text-[14px] font-normal text-[var(--ink-muted)] group-hover:text-[var(--accent)]" lang="zh-CN">
+                  {PROFILE.blogNativeName}
+                </span>
+                <svg class="h-3.5 w-3.5 text-[var(--ink-muted)] transition-transform duration-250 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent)]" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4.5 11.5 11.5 4.5m0 0H6m5.5 0V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+              <p class="mt-1.5 mb-0 text-[15px] leading-relaxed text-[var(--ink-secondary)]">
+                Technical archive at <span translate="no">blog.baobo.me</span>
+              </p>
+            </li>
 
-            <div class="pt-1">
-              {
-                PROFILE.email ? (
-                  <div class="flex flex-wrap items-center gap-2.5">
-                    <a
-                      href={`mailto:${PROFILE.email}`}
-                      class="tactile-btn tap-target inline-flex min-h-10 items-center rounded-full bg-[var(--ink-primary)] px-5 py-2 text-[14px] font-medium text-white no-underline hover:opacity-85"
-                    >
-                      Send email
-                    </a>
-                    <button
-                      type="button"
-                      data-copy-text={PROFILE.email}
-                      data-copy-label="Email"
-                      class="tactile-btn tap-target inline-flex min-h-10 cursor-pointer items-center rounded-full border-0 bg-[var(--bg-surface)] px-5 py-2 text-[14px] font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-surface-hover)]"
-                    >
-                      Copy email
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    data-copy-text={PROFILE.siteUrl}
-                    data-copy-label="baobo.me"
-                    class="tactile-btn tap-target inline-flex min-h-10 cursor-pointer items-center rounded-full border-0 bg-[var(--bg-surface)] px-5 py-2 text-[14px] font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-surface-hover)]"
+            {
+              extraSocials.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    target={link.external ? '_blank' : undefined}
+                    rel={link.external ? 'noopener noreferrer' : undefined}
+                    class="font-display group inline-flex items-center gap-1.5 text-[19px] font-medium tracking-[-0.022em] text-[var(--ink-primary)] no-underline hover:text-[var(--accent)]"
                   >
-                    Copy site link
-                  </button>
-                )
-              }
-            </div>
-          </div>
+                    <span>{link.label}</span>
+                    <span translate="no" class="font-sans text-[14px] font-normal text-[var(--ink-muted)] group-hover:text-[var(--accent)]">
+                      {link.handle}
+                    </span>
+                    <svg class="h-3.5 w-3.5 text-[var(--ink-muted)] transition-transform duration-250 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent)]" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M4.5 11.5 11.5 4.5m0 0H6m5.5 0V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
         </div>
       </div>
     </div>
