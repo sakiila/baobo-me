@@ -2,6 +2,7 @@ interface Env {
   ASSETS: Fetcher;
   GITHUB_USERNAME?: string;
   SITE_ORIGIN?: string;
+  GITHUB_TOKEN?: string;
 }
 
 interface GithubUserApi {
@@ -35,16 +36,32 @@ interface GithubPulseResponse {
   }>;
   activityBars: number[];
   cached: boolean;
-  fallback?: boolean;
+  source: 'api' | 'atom' | 'baseline';
 }
 
-const FALLBACK_GITHUB: GithubPulseResponse = {
+const BASELINE_GITHUB: GithubPulseResponse = {
   username: 'sakiila',
-  publicRepos: 30,
-  followers: 24,
-  totalStars: 48,
-  latestPushAt: null,
+  publicRepos: 35,
+  followers: 12,
+  totalStars: 14,
+  latestPushAt: '2026-12-22T14:36:49Z',
   recentRepos: [
+    {
+      name: 'gengar-bark-next',
+      description: 'AI-Powered Slack Bot',
+      language: 'TypeScript',
+      stars: 0,
+      url: 'https://github.com/sakiila/gengar-bark-next',
+      pushedAt: '2026-12-22T14:36:49Z',
+    },
+    {
+      name: 'moego-pet-match',
+      description: 'Pet match web game',
+      language: 'TypeScript',
+      stars: 0,
+      url: 'https://github.com/sakiila/moego-pet-match',
+      pushedAt: '2026-11-26T00:37:57Z',
+    },
     {
       name: 'shrimpreel',
       description: 'Open-source AI photo-to-video SaaS template on Cloudflare Workers',
@@ -53,26 +70,10 @@ const FALLBACK_GITHUB: GithubPulseResponse = {
       url: 'https://github.com/sakiila/shrimpreel',
       pushedAt: '2026-11-19T00:49:10Z',
     },
-    {
-      name: 'gengar-bark-next',
-      description: 'AI-Powered Slack Bot',
-      language: 'TypeScript',
-      stars: 0,
-      url: 'https://github.com/sakiila/gengar-bark-next',
-      pushedAt: '2026-11-12T07:58:17Z',
-    },
-    {
-      name: 'moego-pet-match',
-      description: 'Pet match web game',
-      language: 'TypeScript',
-      stars: 0,
-      url: 'https://github.com/sakiila/moego-pet-match',
-      pushedAt: '2026-11-02T00:37:57Z',
-    },
   ],
-  activityBars: [0.32, 0.54, 0.45, 0.78, 0.62, 0.91, 0.74, 0.86, 0.58, 0.94, 0.82, 0.7],
+  activityBars: [0.24, 0.36, 0.44, 0.38, 0.42, 0.46, 0.48, 0.52, 0.42, 0.62, 0.96, 0.92],
   cached: false,
-  fallback: true,
+  source: 'baseline',
 };
 
 function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
@@ -114,20 +115,22 @@ function handleTelemetry(request: Request): Response {
     },
     {
       headers: {
-        // Dynamic per-visitor telemetry must bypass shared caches
+        // Per-visitor edge telemetry must bypass shared caches
         'cache-control': 'no-store, max-age=0',
       },
     }
   );
 }
 
-function buildActivityBars(repos: GithubRepoApi[]): number[] {
+function buildActivityBarsFromDates(dates: string[]): number[] {
   const buckets = new Array<number>(12).fill(0);
   const now = Date.now();
   const spanDays = 360;
 
-  for (const repo of repos) {
-    const ageDays = (now - new Date(repo.pushed_at).getTime()) / 86_400_000;
+  for (const iso of dates) {
+    const ts = new Date(iso).getTime();
+    if (Number.isNaN(ts)) continue;
+    const ageDays = (now - ts) / 86_400_000;
     if (ageDays >= 0 && ageDays < spanDays) {
       const idx = 11 - Math.min(11, Math.floor((ageDays / spanDays) * 12));
       buckets[idx] += 1;
@@ -136,7 +139,7 @@ function buildActivityBars(repos: GithubRepoApi[]): number[] {
 
   const maxVal = Math.max(1, ...buckets);
   const hasSignal = buckets.some((v) => v > 0);
-  if (!hasSignal) return FALLBACK_GITHUB.activityBars;
+  if (!hasSignal) return BASELINE_GITHUB.activityBars;
 
   return buckets.map((v, i) => {
     const normalized = v / maxVal;
@@ -145,46 +148,112 @@ function buildActivityBars(repos: GithubRepoApi[]): number[] {
   });
 }
 
+async function fetchFromAtomFallback(username: string): Promise<GithubPulseResponse | null> {
+  try {
+    const res = await fetch(`https://github.com/${encodeURIComponent(username)}.atom`, {
+      headers: {
+        'User-Agent': 'baobo-me-edge-worker/1.0',
+        Accept: 'application/atom+xml, application/xml, text/xml',
+      },
+      cf: { cacheTtl: 1800, cacheEverything: true },
+      signal: AbortSignal.timeout(4000),
+    });
+
+    if (!res.ok) return null;
+    const xml = await res.text();
+    const entries = xml.match(/<entry>[\s\S]*?<\/entry>/g) || [];
+    if (entries.length === 0) return null;
+
+    const seen = new Set<string>();
+    const recentRepos: GithubPulseResponse['recentRepos'] = [];
+    const dates: string[] = [];
+
+    for (const entry of entries) {
+      const updated = entry.match(/<updated>([^<]+)<\/updated>/)?.[1] || '';
+      if (updated) dates.push(updated);
+
+      const href = entry.match(/href="https:\/\/github\.com\/([^"/]+)\/([^"/#?]+)/);
+      if (href && href[1].toLowerCase() === username.toLowerCase()) {
+        const repoName = href[2];
+        if (!seen.has(repoName)) {
+          seen.add(repoName);
+          recentRepos.push({
+            name: repoName,
+            description: '',
+            language: 'GitHub',
+            stars: 0,
+            url: `https://github.com/${href[1]}/${repoName}`,
+            pushedAt: updated || new Date().toISOString(),
+          });
+        }
+      }
+      if (recentRepos.length >= 4 && dates.length >= 12) break;
+    }
+
+    return {
+      ...BASELINE_GITHUB,
+      username,
+      latestPushAt: dates[0] || BASELINE_GITHUB.latestPushAt,
+      recentRepos: recentRepos.length > 0 ? recentRepos : BASELINE_GITHUB.recentRepos,
+      activityBars: buildActivityBarsFromDates(dates),
+      cached: true,
+      source: 'atom',
+    };
+  } catch {
+    return null;
+  }
+}
+
 async function handleGithubPulse(
+  request: Request,
   env: Env,
   ctx: ExecutionContext
 ): Promise<Response> {
   const username = (env.GITHUB_USERNAME || 'sakiila').trim();
   const cache = caches.default;
-  const cacheKey = new Request(`https://cache.baobo.me/api/github?u=${encodeURIComponent(username)}`, {
-    method: 'GET',
-  });
+  const cacheKeyUrl = new URL('/api/github', request.url);
+  cacheKeyUrl.searchParams.set('u', username);
+  const cacheKey = new Request(cacheKeyUrl.toString(), { method: 'GET' });
 
-  const cachedRes = await cache.match(cacheKey);
-  if (cachedRes) {
-    const cloned = new Response(cachedRes.body, cachedRes);
-    cloned.headers.set('x-edge-cache', 'HIT');
-    return cloned;
+  try {
+    const cachedRes = await cache.match(cacheKey);
+    if (cachedRes) {
+      const cloned = new Response(cachedRes.body, cachedRes);
+      cloned.headers.set('x-edge-cache', 'HIT');
+      return cloned;
+    }
+  } catch {
+    // Ignore Cache API lookup errors on dev/unmapped hosts
   }
 
-  const ghHeaders = {
+  const ghHeaders: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     'User-Agent': 'baobo-me-edge-worker/1.0',
   };
+  if (env.GITHUB_TOKEN) {
+    ghHeaders.Authorization = `Bearer ${env.GITHUB_TOKEN}`;
+  }
 
   try {
     const signal = AbortSignal.timeout(4500);
     const [userRes, reposRes] = await Promise.all([
       fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, {
         headers: ghHeaders,
+        cf: { cacheTtl: 3600, cacheEverything: true },
         signal,
       }),
       fetch(
         `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=pushed&per_page=18&type=owner`,
         {
           headers: ghHeaders,
+          cf: { cacheTtl: 3600, cacheEverything: true },
           signal,
         }
       ),
     ]);
 
     if (!userRes.ok || !reposRes.ok) {
-      throw new Error(`GitHub upstream status: ${userRes.status}/${reposRes.status}`);
+      throw new Error(`GitHub API ${userRes.status}/${reposRes.status}`);
     }
 
     const user = (await userRes.json()) as GithubUserApi;
@@ -208,26 +277,36 @@ async function handleGithubPulse(
         url: r.html_url,
         pushedAt: r.pushed_at,
       })),
-      activityBars: buildActivityBars(sourceRepos),
+      activityBars: buildActivityBarsFromDates(sourceRepos.map((r) => r.pushed_at)),
       cached: true,
+      source: 'api',
     };
 
     const response = jsonResponse(payload, {
       headers: {
         'cache-control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400',
         'x-edge-cache': 'MISS',
+        'x-github-source': 'api',
       },
     });
 
-    ctx.waitUntil(cache.put(cacheKey, response.clone()));
+    ctx.waitUntil(cache.put(cacheKey, response.clone()).catch(() => {}));
     return response;
   } catch {
-    return jsonResponse(FALLBACK_GITHUB, {
+    const atomPayload = await fetchFromAtomFallback(username);
+    const payload = atomPayload ?? BASELINE_GITHUB;
+    const response = jsonResponse(payload, {
       headers: {
-        'cache-control': 'public, max-age=120, s-maxage=300',
-        'x-edge-cache': 'FALLBACK',
+        'cache-control': 'public, max-age=300, s-maxage=1800, stale-while-revalidate=86400',
+        'x-edge-cache': atomPayload ? 'ATOM-MISS' : 'BASELINE',
+        'x-github-source': payload.source,
       },
     });
+
+    if (atomPayload) {
+      ctx.waitUntil(cache.put(cacheKey, response.clone()).catch(() => {}));
+    }
+    return response;
   }
 }
 
@@ -246,7 +325,7 @@ export default {
     }
 
     if (request.method === 'GET' && url.pathname === '/api/github') {
-      return handleGithubPulse(env, ctx);
+      return handleGithubPulse(request, env, ctx);
     }
 
     if (url.pathname.startsWith('/api/')) {
