@@ -2,26 +2,34 @@
 import { PROFILE } from '../data/profile';
 ---
 
-<section id="top" class="px-4 pt-14 pb-10 sm:px-6 sm:pt-20 sm:pb-14">
-  <div class="mx-auto max-w-[1080px]">
-    <!-- Apple.com Centered Minimal Typography -->
-    <div class="mx-auto max-w-2xl text-center">
+<section id="top" class="relative pt-12 pb-8 sm:pt-18 sm:pb-12">
+  <div class="mx-auto max-w-[1160px] px-5 sm:px-8">
+    <!-- Minimal borderless air-suspended header typography -->
+    <div class="mx-auto max-w-3xl text-center">
+      <p class="m-0 inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.06em] text-[var(--ink-muted)] uppercase">
+        <span class="edge-dot" aria-hidden="true"></span>
+        <span data-edge-line class="tabular">Cloudflare Edge</span>
+      </p>
+
       <h1
         id="main-content"
         tabindex="-1"
-        class="m-0 text-[3.1rem] leading-[1.03] font-semibold tracking-[-0.045em] text-[var(--ink-primary)] outline-none sm:text-[4.75rem]"
+        class="font-display mt-4 mb-0 text-[3.8rem] leading-[0.94] font-semibold tracking-[-0.055em] text-[var(--ink-primary)] outline-none sm:text-[6.25rem]"
       >
-        {PROFILE.heroTitle}
+        <span>Bob</span>
+        <span class="editorial-italic editorial-italic--prism ml-[0.12em] text-[1.12em] font-normal">
+          Bao
+        </span>
       </h1>
 
-      <p class="mt-3.5 mb-0 text-[1.25rem] leading-[1.35] font-normal tracking-[-0.02em] text-[var(--ink-secondary)] sm:text-[1.625rem]">
-        {PROFILE.heroSubtitle}
+      <p class="mt-4 mb-0 text-[1.2rem] leading-[1.35] font-normal tracking-[-0.02em] text-[var(--ink-secondary)] sm:text-[1.6rem]">
+        Software, <span class="editorial-italic text-[1.18em] text-[var(--ink-primary)]">design</span>, &amp; photography.
       </p>
 
       <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
         <a
           href="#works"
-          class="tap-target inline-flex min-h-11 items-center rounded-full bg-[var(--apple-blue)] px-5 py-2.5 text-[15px] font-normal text-white no-underline transition-colors hover:bg-[var(--apple-blue-hover)]"
+          class="tap-target inline-flex min-h-11 items-center rounded-full bg-[var(--ink-primary)] px-6 py-2.5 text-[14px] font-medium text-white no-underline transition-all duration-200 hover:scale-[1.02] hover:bg-black"
         >
           Explore works
         </a>
@@ -29,55 +37,47 @@ import { PROFILE } from '../data/profile';
           href={PROFILE.githubUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="tap-target inline-flex min-h-11 items-center gap-1 rounded-full border border-[var(--apple-blue)] bg-transparent px-5 py-2.5 text-[15px] font-normal text-[var(--apple-link)] no-underline transition-colors hover:bg-[var(--apple-blue)] hover:text-white"
+          class="tap-target inline-flex min-h-11 items-center gap-1 rounded-full bg-black/[0.045] px-5 py-2.5 text-[14px] font-medium text-[var(--ink-primary)] no-underline transition-colors hover:bg-black/[0.08]"
         >
           <span>GitHub</span>
-          <span aria-hidden="true">↗</span>
+          <span class="text-[var(--ink-muted)]" aria-hidden="true">↗</span>
         </a>
       </div>
     </div>
+  </div>
 
-    <!-- Real-Time 3D WebGL2 Raymarched Liquid Glass Stage -->
-    <div
-      id="liquid-glass-stage"
-      class="relative mt-11 h-[340px] w-full overflow-hidden rounded-[2rem] border border-black/[0.05] bg-[#f5f5f7] shadow-[0_24px_64px_-34px_rgba(0,0,0,0.16)] sm:mt-14 sm:h-[440px] lg:h-[510px]"
+  <!-- Full-bleed completely borderless 3D Liquid Glass sculpture floating in pure white space -->
+  <div
+    id="liquid-glass-stage"
+    class="relative mx-auto mt-4 h-[350px] w-full max-w-[1280px] sm:mt-6 sm:h-[470px] lg:h-[540px]"
+  >
+    <canvas
+      id="liquid-glass-canvas"
+      class="block h-full w-full"
+      aria-hidden="true"
+    ></canvas>
+
+    <!-- Borderless floating frosted pause/play bead (WCAG 2.2.2) -->
+    <button
+      type="button"
+      data-toggle-motion
+      class="liquid-glass tap-target absolute right-5 bottom-4 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[var(--ink-primary)] transition-transform duration-200 hover:scale-105 sm:right-8 sm:bottom-6"
+      aria-label="Pause Liquid Glass animation"
     >
-      <canvas
-        id="liquid-glass-canvas"
-        class="block h-full w-full"
+      <svg data-icon-pause class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <rect x="3.5" y="3" width="3" height="10" rx="1" />
+        <rect x="9.5" y="3" width="3" height="10" rx="1" />
+      </svg>
+      <svg
+        data-icon-play
+        class="h-3.5 w-3.5"
+        style="display: none;"
+        viewBox="0 0 16 16"
+        fill="currentColor"
         aria-hidden="true"
-      ></canvas>
-
-      <!-- Quiet bottom-left Cloudflare Edge whisper badge -->
-      <div class="pointer-events-none absolute bottom-4 left-4 sm:bottom-5 sm:left-5">
-        <div class="liquid-glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12px] font-medium text-[var(--ink-secondary)]">
-          <span class="edge-dot" aria-hidden="true"></span>
-          <span data-edge-line class="tabular">Cloudflare Edge</span>
-        </div>
-      </div>
-
-      <!-- Apple.com signature circular frosted pause/play control (WCAG 2.2.2) -->
-      <button
-        type="button"
-        data-toggle-motion
-        class="liquid-glass tap-target absolute right-4 bottom-4 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[var(--ink-primary)] transition-transform duration-200 hover:scale-105 sm:right-5 sm:bottom-5"
-        aria-label="Pause Liquid Glass animation"
       >
-        <svg data-icon-pause class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-          <rect x="3.5" y="3" width="3" height="10" rx="1" />
-          <rect x="9.5" y="3" width="3" height="10" rx="1" />
-        </svg>
-        <svg
-          data-icon-play
-          class="h-3.5 w-3.5"
-          style="display: none;"
-          viewBox="0 0 16 16"
-          fill="currentColor"
-          aria-hidden="true"
-        >
-          <path d="M5 3.3c0-.5.55-.82.98-.56l7.2 4.7a.65.65 0 0 1 0 1.12l-7.2 4.7A.65.65 0 0 1 5 12.7V3.3Z" />
-        </svg>
-      </button>
-    </div>
+        <path d="M5 3.3c0-.5.55-.82.98-.56l7.2 4.7a.65.65 0 0 1 0 1.12l-7.2 4.7A.65.65 0 0 1 5 12.7V3.3Z" />
+      </svg>
+    </button>
   </div>
 </section>

@@ -5,39 +5,42 @@ import { PROJECTS } from '../data/projects';
 const year = new Date().getFullYear();
 ---
 
-<!-- Apple-style serene minimal footer -->
-<footer class="mt-8 border-t border-black/[0.06] bg-[var(--bg-surface)] px-4 py-8 sm:px-6">
-  <div class="mx-auto flex max-w-[1080px] flex-col items-start justify-between gap-3 text-[12px] text-[var(--ink-muted)] sm:flex-row sm:items-center">
-    <p class="m-0">
-      Copyright &copy; {year} {PROFILE.name}.
-    </p>
+<!-- Seamless borderless footer -->
+<footer class="mt-6 px-5 pt-4 pb-12 sm:px-8">
+  <div class="mx-auto max-w-[1160px]">
+    <div class="hairline mb-8"></div>
+    <div class="flex flex-col items-start justify-between gap-3 text-[12px] text-[var(--ink-muted)] sm:flex-row sm:items-center">
+      <p class="m-0">
+        &copy; {year} {PROFILE.name}
+      </p>
 
-    <div class="flex flex-wrap items-center gap-4">
-      <span data-edge-line class="tabular">Cloudflare Edge</span>
-      <span aria-hidden="true">·</span>
-      <a
-        href={PROFILE.githubUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-[var(--ink-secondary)] no-underline hover:text-[var(--ink-primary)]"
-      >
-        GitHub
-      </a>
-      <a
-        href={PROFILE.blogUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-[var(--ink-secondary)] no-underline hover:text-[var(--ink-primary)]"
-      >
-        Blog
-      </a>
-      <button
-        type="button"
-        data-open-palette
-        class="cursor-pointer border-0 bg-transparent p-0 text-[12px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-      >
-        Spotlight ⌘K
-      </button>
+      <div class="flex flex-wrap items-center gap-4">
+        <span data-edge-line class="font-mono text-[11px] tabular">Cloudflare Edge</span>
+        <span aria-hidden="true">·</span>
+        <a
+          href={PROFILE.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-[var(--ink-secondary)] no-underline hover:text-[var(--ink-primary)]"
+        >
+          GitHub
+        </a>
+        <a
+          href={PROFILE.blogUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-[var(--ink-secondary)] no-underline hover:text-[var(--ink-primary)]"
+        >
+          Blog
+        </a>
+        <button
+          type="button"
+          data-open-palette
+          class="cursor-pointer border-0 bg-transparent p-0 text-[12px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+        >
+          Spotlight ⌘K
+        </button>
+      </div>
     </div>
   </div>
 </footer>

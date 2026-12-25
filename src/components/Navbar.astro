@@ -3,36 +3,34 @@ import { PROFILE } from '../data/profile';
 
 const navLinks = [
   { href: '#works', label: 'Works' },
-  { href: '#photography', label: 'Photography' },
-  { href: '#about', label: 'About' },
+  { href: '#photography', label: 'Frames' },
+  { href: '#about', label: 'Practice' },
   { href: '#contact', label: 'Contact' },
 ];
 ---
 
-<header
-  class="sticky top-0 z-50 border-b border-black/[0.06] bg-white/75 backdrop-blur-2xl backdrop-saturate-180"
->
-  <div class="mx-auto flex h-12 max-w-[1080px] items-center justify-between px-4 sm:px-6">
+<header class="sticky top-0 z-50 bg-white/70 backdrop-blur-2xl backdrop-saturate-180">
+  <div class="mx-auto flex h-14 max-w-[1160px] items-center justify-between px-5 sm:px-8">
     <a
       href="#top"
-      class="tap-target inline-flex items-center gap-2 text-[14px] font-semibold tracking-[-0.02em] text-[var(--ink-primary)] no-underline transition-opacity hover:opacity-70"
+      class="tap-target font-display inline-flex items-center gap-2.5 text-[14px] font-semibold tracking-[-0.03em] text-[var(--ink-primary)] no-underline transition-opacity hover:opacity-65"
     >
       <span
-        class="h-4 w-4 rounded-full"
-        style="background: radial-gradient(circle at 35% 30%, #ffffff 0%, #bae6fd 45%, #c4b5fd 85%, #93c5fd 100%); box-shadow: inset 0 1px 1px rgba(255,255,255,0.9), 0 1px 3px rgba(0,113,227,0.22);"
+        class="h-3.5 w-3.5 rounded-full"
+        style="background: radial-gradient(circle at 32% 28%, #ffffff 0%, #bae6fd 45%, #a78bfa 85%, #60a5fa 100%); box-shadow: inset 0 1px 1px rgba(255,255,255,0.95), 0 2px 6px rgba(0,113,227,0.22);"
         aria-hidden="true"
       ></span>
       <span>{PROFILE.domain}</span>
     </a>
 
     <nav aria-label="Primary" class="hidden md:block">
-      <ul class="m-0 flex list-none items-center gap-7 p-0">
+      <ul class="m-0 flex list-none items-center gap-8 p-0">
         {
           navLinks.map((item) => (
             <li>
               <a
                 href={item.href}
-                class="text-[12px] font-normal tracking-[-0.01em] text-[var(--ink-primary)]/80 no-underline transition-colors hover:text-[var(--ink-primary)]"
+                class="text-[13px] font-normal tracking-[-0.01em] text-[var(--ink-secondary)] no-underline transition-colors hover:text-[var(--ink-primary)]"
               >
                 {item.label}
               </a>
@@ -45,14 +43,14 @@ const navLinks = [
     <button
       type="button"
       data-open-palette
-      class="tap-target inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-black/[0.07] bg-black/[0.03] px-2.5 text-[12px] text-[var(--ink-secondary)] transition-colors hover:bg-black/[0.06] hover:text-[var(--ink-primary)]"
+      class="tap-target inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-black/[0.035] px-3 text-[12px] text-[var(--ink-secondary)] transition-colors hover:bg-black/[0.07] hover:text-[var(--ink-primary)]"
       aria-label="Open Spotlight search"
     >
       <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
         <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6" />
         <path d="m13.2 13.2 3.3 3.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
       </svg>
-      <kbd class="font-sans text-[11px] font-medium text-[var(--ink-muted)]">⌘K</kbd>
+      <kbd class="font-mono text-[11px] text-[var(--ink-muted)]">⌘K</kbd>
     </button>
   </div>
 </header>

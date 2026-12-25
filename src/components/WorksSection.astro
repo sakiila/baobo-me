@@ -1,21 +1,41 @@
 ---
 import { PROJECTS } from '../data/projects';
 import ProjectCard from './ProjectCard.astro';
+
+const layoutConfig = [
+  { span: 'md:col-span-12', horizontal: true },
+  { span: 'md:col-span-7', horizontal: false },
+  { span: 'md:col-span-5', horizontal: false },
+  { span: 'md:col-span-5', horizontal: false },
+  { span: 'md:col-span-7', horizontal: false },
+  { span: 'md:col-span-12', horizontal: true },
+];
 ---
 
-<section id="works" class="scroll-mt-16 px-4 py-12 sm:px-6 sm:py-16">
-  <div class="mx-auto max-w-[1080px]">
-    <div class="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
-      <h2 class="m-0 text-[2rem] font-semibold tracking-[-0.04em] text-[var(--ink-primary)] sm:text-[2.75rem]">
-        Works.
+<section id="works" class="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24">
+  <div class="mx-auto max-w-[1160px]">
+    <div class="mb-10 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+      <h2 class="font-display m-0 text-[2.4rem] leading-[1.02] font-semibold tracking-[-0.045em] text-[var(--ink-primary)] sm:text-[3.4rem]">
+        Selected <span class="editorial-italic text-[1.1em] font-normal">Works</span><span class="index-sup">06</span>
       </h2>
-      <p class="m-0 text-[15px] text-[var(--ink-secondary)]">
-        Six products shipped on the web.
+      <p class="m-0 text-[14px] text-[var(--ink-muted)]">
+        Independent software on the edge.
       </p>
     </div>
 
-    <div class="grid gap-4 md:grid-cols-2">
-      {PROJECTS.map((project) => <ProjectCard project={project} />)}
+    <div class="grid gap-5 md:grid-cols-12">
+      {
+        PROJECTS.map((project, idx) => {
+          const cfg = layoutConfig[idx] ?? { span: 'md:col-span-6', horizontal: false };
+          return (
+            <ProjectCard
+              project={project}
+              spanClass={cfg.span}
+              horizontal={cfg.horizontal}
+            />
+          );
+        })
+      }
     </div>
   </div>
 </section>
