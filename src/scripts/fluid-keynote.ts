@@ -1,534 +1,527 @@
-// Production Hero & Works Engine (Fluid Keynote)
-// - 3D WebGL2 raymarched SDF-morphing optical sculpture across 3 Keynote acts
-//   (Liquid Crystal Torus -> Faceted Crystal Octahedron -> Resonant Orbital Array)
-// - Real-time 3D SDF ferrofluid metaball cursor attraction + 16-node iridescent optical fluid wake
-// - Press & hold anywhere on the stage for spring-coupled chromatic charge burst
-// - Critically-damped spring magnetic floating preview card on the Obsidian Works index
-// - Progressive View Transitions enhancement for the Photography EXIF lightbox
+// Inner and outer radii of the ribbon in its resting pose, every 7.5 degrees
+// counterclockwise from the right. Values are in thousandths of the image radius.
+const inner = [
+  456, 477, 504, 488, 451, 424, 405, 389, 378, 373, 372, 376, 383, 396, 383, 376, 375, 352, 332, 317, 309,
+  309, 313, 322, 341, 364, 399, 447, 509, 507, 483, 469, 459, 427, 373, 337, 311, 295, 285, 281, 279, 284,
+  297, 313, 340, 380, 435, 447,
+];
+const outer = [
+  917, 943, 957, 965, 973, 981, 987, 997, 1006, 1011, 994, 946, 858, 748, 691, 670, 668, 679, 703, 738, 780,
+  821, 856, 877, 909, 947, 979, 1002, 1008, 992, 938, 946, 973, 987, 979, 947, 890, 833, 807, 809, 823, 844,
+  869, 895, 907, 906, 885, 890,
+];
 
-const VERT_SRC = `#version 300 es
-precision highp float;
-const vec2 POS[3] = vec2[3](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
-out vec2 vUv;
-void main() {
-  vec2 p = POS[gl_VertexID];
-  vUv = p * 0.5 + 0.5;
-  gl_Position = vec4(p, 0.0, 1.0);
-}
-`;
-
-const FRAG_SRC = `#version 300 es
-precision highp float;
-
-in vec2 vUv;
-out vec4 fragColor;
-
-uniform vec2 uResolution;
-uniform float uTime;
-uniform vec2 uPointer;
-uniform float uHover;
-uniform float uMorph;     // 0.0 -> 2.0
-uniform float uCharge;    // 0.0 -> 1.0 (press & hold energy swell)
-uniform vec3 uTrail[16];  // xy = uv, z = energy (0..1)
-
-float smin(float a, float b, float k) {
-  float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
-  return mix(b, a, h) - k * h * (1.0 - h);
+// Closed Catmull-Rom spline, including the join at 2π.
+function radius(samples: number[], position: number): number {
+  const i = Math.floor(position);
+  const t = position - i;
+  const at = (offset: number) => samples[(i + offset + samples.length) % samples.length];
+  const a = at(-1),
+    b = at(0),
+    c = at(1),
+    d = at(2);
+  return (2 * b + t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)))) / 2000;
 }
 
-mat2 rot2(float a) {
-  float c = cos(a);
-  float s = sin(a);
-  return mat2(c, -s, s, c);
-}
+// Three surfaces with the same vertex correspondence. Each stores position
+// and two tangents, so the GPU can derive the normal of the *intermediate*
+// surface without recomputing the geometry on every scroll event.
+function makeGlass() {
+  const rings = inner.length * 6;
+  const sides = 128;
+  const pole = 54;
+  const stride = 27;
+  const vertices = new Float32Array(rings * sides * stride);
+  const indices = new Uint16Array(rings * sides * 6);
+  const vertex = (i: number, j: number) => ((i + rings) % rings) * sides + ((j + sides) % sides);
+  const power = 24;
 
-float sdTorus(vec3 p, vec2 t) {
-  vec2 q = vec2(length(p.xz) - t.x, p.y);
-  return length(q) - t.y;
-}
+  for (let i = 0; i < rings; i++) {
+    const angle = (i * 2 * Math.PI) / rings;
+    const x = Math.cos(angle),
+      y = Math.sin(angle);
+    const lo = radius(inner, (i * inner.length) / rings);
+    const hi = radius(outer, (i * outer.length) / rings);
+    const depth = 0.26 * Math.cos(angle + 0.71) + 0.095 * Math.sin(2 * angle + 0.3);
+    const twist = 0.1 * Math.sin(4 * angle + 0.65);
+    const thickness = 0.205 + 0.045 * Math.cos(4 * angle + 0.65);
 
-float sdOctahedron(vec3 p, float s) {
-  p = abs(p);
-  float m = p.x + p.y + p.z - s;
-  vec3 q;
-  if (3.0 * p.x < m) q = p.xyz;
-  else if (3.0 * p.y < m) q = p.yzx;
-  else if (3.0 * p.z < m) q = p.zxy;
-  else return m * 0.57735027;
-  float k = clamp(0.5 * (q.z - q.y + s), 0.0, s);
-  return length(vec3(q.x, q.y - s + k, q.z - k));
-}
+    // Smooth maximum of three half-spaces yields a softly bevelled optical prism.
+    const wall = [-y, 0.8660254 * x + 0.5 * y, -0.8660254 * x + 0.5 * y].reduce(
+      (sum, d) => sum + Math.max(0, d / 0.555) ** power,
+      0,
+    );
 
-// Compute cursor 3D attractor in sculpture local space so ferrofluid stretches right toward the pointer
-vec3 getAttractorPos() {
-  float aspect = uResolution.x / max(uResolution.y, 1.0);
-  float desktopShift = smoothstep(0.95, 1.45, aspect) * 0.30;
-  vec2 p = (uPointer - 0.5) * vec2(aspect, 1.0) - vec2(desktopShift, 0.0);
-  vec2 clamped = clamp(p * 1.95, vec2(-1.45, -1.05), vec2(1.45, 1.05));
-  return vec3(clamped.x, clamped.y, 0.36 + uCharge * 0.25);
-}
+    for (let j = 0; j < sides; j++) {
+      const v = (j * 2 * Math.PI) / sides;
+      const r = (lo + hi + (hi - lo) * Math.cos(v)) / 2;
+      const a = vertex(i, j);
+      const k = stride * a;
+      vertices[k] = r * x;
+      vertices[k + 1] = r * y;
+      vertices[k + 2] = depth + twist * (Math.cos(v) + 0.38) + thickness * Math.sin(v);
 
-float mapScene(vec3 p) {
-  float t = uTime * 0.55;
-  vec3 q = p;
-  q.xz *= rot2(t * 0.34 + uMorph * 1.65 + (uPointer.x - 0.5) * 0.55 * uHover);
-  q.yz *= rot2(0.45 + uMorph * 0.52 + sin(t * 0.42) * 0.14 - (uPointer.y - 0.5) * 0.38 * uHover);
+      // The inner wall of the ring pinches down onto the axis. Its ends
+      // become the two poles, closing the hole without a change of mesh.
+      const latitude = Math.min(j, sides - j) / pole;
+      const radial = latitude >= 1 ? 0 : Math.cos((latitude * Math.PI) / 2);
+      const axial = Math.sin((Math.min(1, latitude) * Math.PI) / 2);
+      const sign = Math.max(-1, Math.min(1, (sides / 2 - j) / (sides / 2 - pole)));
+      const extent = (wall * radial ** power + (axial / 0.58) ** power) ** (-1 / power);
+      const edge = radial * extent;
+      vertices[k + 9] = x * edge;
+      vertices[k + 10] = y * edge - 0.145;
+      vertices[k + 11] = sign * axial * extent * 0.69 * (1 - 0.085 * edge * edge);
 
-  float ripple = (0.025 + 0.055 * uCharge) * sin(p.x * 7.0 + t * 4.0) * cos(p.y * 6.5 - t * 3.2);
-
-  // Act 1: Liquid Mercury Crystal Torus
-  float angle = atan(q.z, q.x);
-  float dTorus = sdTorus(q, vec2(0.75 + uCharge * 0.08, 0.26 + 0.032 * sin(angle * 3.0 - t * 2.0)));
-  dTorus = smin(dTorus, length(q - vec3(sin(t * 1.1) * 0.22, cos(t * 0.9) * 0.16, 0.0)) - 0.24, 0.28);
-
-  // Act 2: Beveled Liquid-Crystal Octahedron Prism + orbiting mercury drops
-  vec3 qp = q;
-  qp.xy *= rot2(0.35 + t * 0.25);
-  float dPrism = sdOctahedron(qp, 1.16 + uCharge * 0.09) - 0.085;
-  vec3 dropA = vec3(cos(t * 1.3) * 0.85, sin(t * 1.1) * 0.52, sin(t * 1.3) * 0.65);
-  dPrism = smin(dPrism, length(q - dropA) - 0.19, 0.34);
-
-  // Act 3: 4-Node Liquid Orbital Constellation
-  vec3 o1 = vec3(cos(t * 0.95) * 0.74, sin(t * 0.75) * 0.36, sin(t * 0.95) * 0.58);
-  vec3 o2 = vec3(cos(t * 0.95 + 2.094) * 0.74, sin(t * 0.75 + 2.094) * 0.36, sin(t * 0.95 + 2.094) * 0.58);
-  vec3 o3 = vec3(cos(t * 0.95 + 4.188) * 0.74, sin(t * 0.75 + 4.188) * 0.36, sin(t * 0.95 + 4.188) * 0.58);
-  float dOrbs = smin(length(q) - (0.36 + uCharge * 0.08), length(q - o1) - 0.29, 0.34);
-  dOrbs = smin(dOrbs, length(q - o2) - 0.27, 0.34);
-  dOrbs = smin(dOrbs, length(q - o3) - 0.26, 0.34);
-
-  float m1 = smoothstep(0.0, 1.0, clamp(uMorph, 0.0, 1.0));
-  float m2 = smoothstep(0.0, 1.0, clamp(uMorph - 1.0, 0.0, 1.0));
-  float d = mix(mix(dTorus, dPrism, m1), dOrbs, m2) + ripple;
-
-  // Live 3D ferrofluid metaball attraction — activates only in the right-hand sculpture zone so all 3 Hero acts stay spotless
-  if (uHover > 0.02) {
-    vec3 attr = getAttractorPos();
-    float rightZone = smoothstep(0.47, 0.57, uPointer.x);
-    float prox = smoothstep(1.32, 0.72, length(attr.xy)) * rightZone;
-    float strength = uHover * prox;
-    if (strength > 0.01) {
-      float cursorR = mix(0.01, 0.24 + uCharge * 0.12, strength);
-      float dCursor = length(p - attr) - cursorR;
-      d = smin(d, dCursor, 0.48 * strength);
+      vertices[k + 18] = 0.864 * x * radial;
+      vertices[k + 19] = 0.864 * y * radial;
+      vertices[k + 20] = 0.864 * sign * axial;
+      const b = vertex(i + 1, j),
+        c = vertex(i, j + 1),
+        d = vertex(i + 1, j + 1);
+      indices.set([a, b, c, c, b, d], 6 * a);
     }
   }
 
-  return d;
-}
-
-vec3 calcNormal(vec3 p) {
-  const vec2 e = vec2(0.0014, -0.0014);
-  return normalize(
-    e.xyy * mapScene(p + e.xyy) +
-    e.yyx * mapScene(p + e.yyx) +
-    e.yxy * mapScene(p + e.yxy) +
-    e.xxx * mapScene(p + e.xxx)
-  );
-}
-
-vec3 sampleOpalStudio(vec3 dir) {
-  vec3 d = normalize(dir);
-  float up = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);
-  vec3 col = mix(vec3(0.84, 0.87, 0.94), vec3(1.0), smoothstep(0.14, 0.86, up));
-
-  float flagL = smoothstep(0.60, 0.94, dot(d, normalize(vec3(-0.92, -0.16, -0.34))));
-  float flagB = exp(-pow((d.y + 0.06) * 7.5, 2.0)) * smoothstep(-0.2, 0.72, -d.z);
-  col = mix(col, vec3(0.07, 0.09, 0.16), flagL * 0.78);
-  col = mix(col, vec3(0.07, 0.09, 0.15), flagB * 0.68);
-
-  float w1 = pow(max(0.0, dot(d, normalize(vec3(-0.76, 0.44, 0.48)))), 2.8);
-  float w2 = pow(max(0.0, dot(d, normalize(vec3(0.75, 0.40, 0.52)))), 3.0);
-  float w3 = pow(max(0.0, dot(d, normalize(vec3(0.18, -0.68, 0.70)))), 3.2);
-  col = mix(col, vec3(0.04, 0.46, 1.0), w1 * 0.76);
-  col = mix(col, vec3(0.24, 0.82, 0.96), w2 * 0.64);
-  col = mix(col, vec3(0.56, 0.42, 1.0), w3 * (0.48 + 0.36 * uCharge));
-
-  float stripTop = smoothstep(0.92, 0.992, 1.0 - abs(d.y - 0.60)) * smoothstep(-0.1, 0.75, d.z + 0.35);
-  float stripEdge = smoothstep(0.94, 0.995, 1.0 - abs(d.x - 0.55 * d.y - 0.15)) * smoothstep(0.1, 0.85, d.y + 0.35);
-  col += vec3(1.0) * (stripTop * 0.98 + stripEdge * 0.62);
-  return col;
-}
-
-void main() {
-  vec2 uv = vUv;
-  float aspect = uResolution.x / max(uResolution.y, 1.0);
-  vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
-  float fitScale = clamp(1.0 / max(aspect, 0.64), 1.0, 1.44);
-  float desktopShift = smoothstep(0.95, 1.45, aspect) * 0.30;
-  // On portrait mobile viewports, gently offset the sculpture slightly lower so Hero text stays unobstructed
-  float mobileYShift = (1.0 - smoothstep(0.72, 0.95, aspect)) * -0.18;
-  vec2 camP = (p - vec2(desktopShift, mobileYShift)) * fitScale;
-
-  // 16-node iridescent optical fluid wake field
-  float wake = 0.0;
-  vec2 wakeGrad = vec2(0.0);
-  for (int i = 0; i < 16; i++) {
-    vec3 node = uTrail[i];
-    if (node.z > 0.005) {
-      vec2 diff = (uv - node.xy) * vec2(aspect, 1.0);
-      float r2 = dot(diff, diff);
-      float rad = 0.012 + float(i) * 0.0022;
-      float g = exp(-r2 / rad) * node.z;
-      wake += g;
-      wakeGrad += diff * g * 10.0;
-    }
-  }
-
-  float actShift = sin(clamp(uMorph, 0.0, 2.0) * 1.5707963);
-  vec3 bg = mix(vec3(1.0), vec3(0.958, 0.966, 0.988), actShift * 0.75);
-
-  // Subtle ambient iridescent caustic ribbon behind sculpture
-  float caustic = sin(camP.x * 3.8 + uTime * 0.6 + sin(camP.y * 3.2 - uTime * 0.45)) * 0.5 + 0.5;
-  float causticMask = exp(-length(camP) * 1.4) * 0.075;
-  vec3 causticTint = 0.55 + 0.45 * cos(caustic * 3.2 + uTime * 0.5 + vec3(0.0, 2.0, 4.0));
-  bg = mix(bg, mix(vec3(0.92, 0.96, 1.0), causticTint, 0.55), causticMask);
-
-  if (wake > 0.005) {
-    float wakeClamped = clamp(wake * 0.65, 0.0, 1.0);
-    float phaseW = wake * 4.2 + length(wakeGrad) * 1.8 - uTime * 1.4;
-    vec3 opal = 0.62 + 0.38 * cos(phaseW + vec3(0.2, 1.8, 3.6));
-    float specW = pow(clamp(length(wakeGrad) * 0.85, 0.0, 1.0), 2.5);
-    bg = mix(bg, mix(vec3(0.86, 0.92, 1.0), opal, 0.72), wakeClamped * 0.52);
-    bg += vec3(1.0) * specW * wakeClamped * 0.35;
-  }
-
-  float mobilePullBack = (1.0 - smoothstep(0.72, 0.95, aspect)) * 0.55;
-  vec3 ro = vec3(0.0, 0.0, 4.22 + mobilePullBack - uCharge * 0.24);
-  vec3 rd = normalize(vec3(camP + wakeGrad * 0.015, -1.92));
-
-  float b = dot(ro, rd);
-  float c = dot(ro, ro) - 2.15 * 2.15;
-  float h = b * b - c;
-
-  vec3 col = bg;
-
-  if (h > 0.0) {
-    float tMin = max(0.0, -b - sqrt(h));
-    float tMax = -b + sqrt(h);
-    float t = tMin;
-    bool hit = false;
-
-    for (int i = 0; i < 64; i++) {
-      vec3 pos = ro + rd * t;
-      float d = mapScene(pos);
-      if (d < 0.0012) {
-        hit = true;
-        break;
+  for (let i = 0; i < rings; i++) {
+    for (let j = 0; j < sides; j++) {
+      const a = stride * vertex(i + 1, j),
+        b = stride * vertex(i - 1, j);
+      const c = stride * vertex(i, j + 1),
+        d = stride * vertex(i, j - 1);
+      const k = stride * vertex(i, j);
+      for (const shape of [0, 9, 18]) {
+        for (let axis = shape; axis < shape + 3; axis++) {
+          vertices[k + axis + 3] = vertices[a + axis] - vertices[b + axis];
+          vertices[k + axis + 6] = vertices[c + axis] - vertices[d + axis];
+        }
       }
-      t += d * 0.85;
-      if (t > tMax) break;
-    }
-
-    if (hit) {
-      vec3 pos = ro + rd * t;
-      vec3 n = calcNormal(pos);
-      vec3 v = -rd;
-      float ndotv = clamp(dot(n, v), 0.0, 1.0);
-      float fresnel = 0.07 + 0.93 * pow(1.0 - ndotv, 2.7);
-      float rim = pow(1.0 - ndotv, 3.8);
-
-      vec3 refrR = refract(rd, n, 1.0 / 1.36);
-      vec3 refrG = refract(rd, n, 1.0 / 1.48);
-      vec3 refrB = refract(rd, n, 1.0 / 1.62);
-      vec3 refrCol = vec3(sampleOpalStudio(refrR).r, sampleOpalStudio(refrG).g, sampleOpalStudio(refrB).b);
-      vec3 reflCol = sampleOpalStudio(reflect(rd, n));
-
-      vec3 glassCol = mix(refrCol * vec3(0.94, 0.96, 1.0), reflCol, fresnel * 0.86);
-
-      float phase = (1.0 - ndotv) * (6.8 + uCharge * 4.5) + dot(n, vec3(0.5, 0.7, 0.4)) * 3.0 + uTime * 0.6;
-      vec3 soap = 0.56 + 0.44 * cos(phase + vec3(0.0, 2.094, 4.188));
-      glassCol = mix(glassCol, glassCol * 0.80 + soap * 0.58, rim * (0.58 + uCharge * 0.34));
-
-      vec3 keyDir = normalize(vec3(-0.42, 0.82, 0.58));
-      float spec = pow(max(0.0, dot(n, normalize(keyDir + v))), 240.0);
-      glassCol += vec3(1.0) * spec * (1.05 + uCharge * 0.45);
-
-      col = mix(bg, glassCol, smoothstep(0.0, 0.09, ndotv));
     }
   }
+  return { vertices, indices, stride };
+}
 
-  fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+const vertexSource = `#version 300 es
+precision highp float;
+layout(location=0) in mat3 ribbon;
+layout(location=3) in mat3 prism;
+layout(location=6) in mat3 sphere;
+uniform vec3 rotation;
+uniform float lift;
+uniform float scale;
+uniform vec3 weights;
+uniform vec3 pointer;
+out vec2 uv;
+out vec3 world;
+out vec3 surface;
+out vec3 local;
+out vec3 localNormal;
+flat out vec3 localEye;
+
+mat2 turn(float a) {
+  return mat2(cos(a), sin(a), -sin(a), cos(a));
+}
+
+vec3 orient(vec3 p) {
+  p.xz = turn(-rotation.x) * p.xz;
+  p.yz = turn(-rotation.y) * p.yz;
+  p.xy = turn(rotation.z) * p.xy;
+  return p;
+}
+
+void main() {
+  mat3 mesh = weights.x*ribbon + weights.y*prism + weights.z*sphere;
+  local = mesh[0];
+  vec3 n = cross(mesh[1], mesh[2]);
+  localNormal = dot(n,n) < 1e-18 ? vec3(0.,0.,sign(local.z)) : normalize(n);
+  localEye = vec3(0.,0.,1.);
+  localEye.yz = turn(rotation.y) * localEye.yz;
+  localEye.xz = turn(rotation.x) * localEye.xz;
+  uv = vec2(.5) + ribbon[0].xy * vec2(.5, -.5);
+  surface = orient(localNormal);
+  world = orient(local) + vec3(0., lift, 0.);
+  world.xy += (.03*weights.y + .06*weights.z) * pointer.xy;
+  gl_Position = vec4(world.xy * scale, -world.z * .65, 1.);
 }
 `;
 
-export function initFluidKeynote(): void {
-  const track = document.getElementById('keynote-track');
-  const canvas = document.getElementById('keynote-canvas') as HTMLCanvasElement | null;
-  if (!track || !canvas) return;
+const fragmentSource = `#version 300 es
+precision highp float;
+uniform sampler2D caustics;
+uniform vec3 pointer;
+uniform float time;
+uniform vec3 weights;
+in vec2 uv;
+in vec3 world;
+in vec3 surface;
+in vec3 local;
+in vec3 localNormal;
+flat in vec3 localEye;
+out vec4 color;
 
-  const acts = Array.from(track.querySelectorAll<HTMLElement>('[data-keynote-act]'));
-  const dots = Array.from(track.querySelectorAll<HTMLElement>('[data-keynote-dot]'));
+float strip(float x, float width) {
+  return exp(-x*x / (width*width));
+}
 
-  const gl = canvas.getContext('webgl2', {
-    alpha: false,
-    antialias: false,
-    depth: false,
-    stencil: false,
-    powerPreference: 'high-performance',
-  });
+// Three neighbouring samples of a white studio strip split into coloured edges.
+vec3 dispersion(float x, float width) {
+  vec3 d = x / width + vec3(-.86, 0., .86);
+  return exp(-d*d);
+}
 
-  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let paused = motionQuery.matches || document.documentElement.dataset.motionPaused === 'true';
-  let inViewport = true;
+// Thin sapphire caustic flanked by the white source and its split spectrum.
+vec3 caustic(float d, float width) {
+  float t = d / max(width, fwidth(d)*.65);
+  return .33*dispersion(t-2.9,1.75) + .23*strip(t+1.9,.8)
+    - vec3(.66,.54,.07)*strip(t,1.1) - vec3(.26,.23,.012)*strip(t+1.,3.4);
+}
 
-  const TRAIL_LEN = 16;
-  const trailData = new Float32Array(TRAIL_LEN * 3);
-  for (let i = 0; i < TRAIL_LEN; i++) {
-    trailData[i * 3] = 0.65;
-    trailData[i * 3 + 1] = 0.5;
-    trailData[i * 3 + 2] = 0;
+// Trace the exit point on the back and side faces. Proximity to a second
+// plane gives the fine, refracted interior edges of the prism.
+vec3 prismLight(vec3 n) {
+  const vec3 planes[5] = vec3[5](
+    vec3(0.,-1.,0.), vec3(.8660254,.5,0.), vec3(-.8660254,.5,0.),
+    vec3(0.,0.,1.), vec3(0.,0.,-1.)
+  );
+  vec3 p = local + vec3(0.,.145,0.);
+  vec3 ray = refract(-localEye, n, 1./1.48);
+  float distance = 3.;
+  vec3 exitN = -n;
+  for (int i=0; i<5; ++i) {
+    float facing = dot(planes[i],ray);
+    float t = ((i<3 ? .555 : .40) - dot(p,planes[i])) / max(.0001, facing);
+    if (facing > .001 && t >= 0. && t < distance) {
+      distance = t;
+      exitN = planes[i];
+    }
+  }
+  vec3 hit = p + ray * distance;
+  float seam = 1.;
+  float face = 1.;
+  float edge = 1.;
+  for (int i=0; i<5; ++i) {
+    float inset = i<3 ? .555 : .40;
+    if(dot(planes[i],exitN)<.99) seam = min(seam, inset - dot(hit,planes[i]));
+    // Second closest plane stays continuous as the normal rounds a bevel.
+    float gap = inset - dot(p,planes[i]);
+    edge = min(edge, max(face, gap));
+    face = min(face, gap);
+  }
+  vec3 bounce = reflect(ray,exitN);
+  float shadow = .24 + .3 * (.5+.5*exitN.x) + .22*sin(4.*hit.x+2.*hit.y + bounce.x);
+  vec3 glass = vec3(.993,.993,1.) - vec3(.22,.20,.065) * shadow * (1. - .4*abs(exitN.z));
+  glass += .10*strip(hit.y - hit.x*.52 + bounce.y*.45,.19);
+  glass -= vec3(.14,.115,.045)*strip(seam,.075);
+  float sweep = .5 + .5*sin(dot(hit,vec3(7.,5.,3.)) + .64*time + pointer.x);
+  float detail = smoothstep(.42,1.,weights.y);
+  glass += (.24+.40*sweep)*caustic(seam-.006,.005)*detail;
+  glass += (.91-.64*sweep)*caustic(edge-.037,.007)*detail;
+  glass += .14*dispersion(edge-.071,.013);
+  glass += .13*strip(p.y+.6*p.x-.48*bounce.x-.12*cos(.4*time),.085);
+  return glass;
+}
+
+vec3 ballLight(vec3 n, vec3 transmitted) {
+  // A ray in a spherical shell meets the opposite surface after one chord.
+  vec3 back = normalize(n - 2.*dot(n,transmitted)*transmitted);
+  vec3 exitRay = refract(transmitted, -back, 1.48);
+  vec2 lens = exitRay.xy + pointer.xy * .17;
+  float horizon = lens.y - .25*lens.x + .08*sin(.36*time);
+  float rim = 1. - n.z;
+  vec3 glass = vec3(.99,.99,1.) - vec3(.19,.18,.072) *
+    (.44 + .40*sin(3.1*horizon) + .36*rim);
+  glass += .075*strip(horizon+.44,.22);
+  glass -= vec3(.21,.18,.055)*strip(horizon-.78,.11);
+  glass += .16*dispersion(horizon-.70,.04);
+  // The two sides of the lens catch the same lights at different depths.
+  vec2 shift = .085*pointer.xy + .038*vec2(sin(time*.5),cos(time*.43));
+  float arc = length(n.xy + vec2(.116,.09) - shift) - .93;
+  float reverseArc = length(n.xy - vec2(.21,.16) + shift) - 1.055;
+  float side = dot(n.xy,vec2(.82,-.57));
+  float gleam = .5+.5*sin(6.*side + time*.42 - pointer.y);
+  glass += .17*strip(arc,.042);
+  glass += caustic(arc+.027,.008)*smoothstep(.26,.92,side)*(.36+.6*gleam);
+  glass += caustic(reverseArc,.006)*smoothstep(-.14,.85,-side)*(.92-.47*gleam);
+  glass += caustic(n.z-.18,.028)*(.28+.54*gleam);
+  glass += .30*dispersion(rim-.66,.040);
+  glass += .24*strip(reverseArc+.023,.014);
+  return glass;
+}
+
+void main() {
+  vec3 n = normalize(surface);
+  vec3 eye = vec3(0., 0., 1.);
+  float facing = clamp(dot(n, eye), 0., 1.);
+  float fresnel = .04 + .96 * pow(1. - facing, 5.);
+  vec3 reflected = reflect(-eye, n);
+  vec3 transmitted = refract(-eye, n, 1. / 1.48);
+  vec3 glass = (texture(caustics, uv, -.35).rgb - .5) * 1.035 + .5;
+  glass *= weights.x;
+  if (weights.y > 0.) glass += weights.y * prismLight(normalize(localNormal));
+  if (weights.z > 0.) glass += weights.z * ballLight(n,transmitted);
+
+  // A shared cool studio, with narrow sapphire reflections at grazing angles.
+  float solid = 1.-weights.x;
+  float line = dot(reflected,normalize(vec3(.91,.38,.14))) - .28*cos(time*.38) - .34*pointer.x;
+  float azimuth = dot(n.xy,vec2(.72,-.69));
+  float rim = 1.-facing;
+  float glint = .5 + .5*cos(8.*azimuth+.44*time+pointer.x);
+  glass -= vec3(.39,.33,.048)*solid*strip(rim-.46,.085)*(.3+.7*glint);
+  glass += .21*solid*dispersion(rim-.36,.05);
+  glass += solid*.14*strip(line-.19,.115);
+  glass -= solid*vec3(.19,.13,.02)*strip(line+.32,.16)*rim;
+  // A large softbox and narrow studio strips move across the polished faces.
+  vec3 light = normalize(vec3(.65 * sin(.42*time) - .35, .65, .9) + .7*vec3(pointer.xy,0.));
+  vec3 halfDir = normalize(eye + light);
+  float sheen = pow(max(0., dot(n, halfDir)), 36.);
+
+  float key = strip(line, .088) * smoothstep(-.8,.65,reflected.y);
+  float shadow = smoothstep(.15, .95, -reflected.y) * (.6 + .4*reflected.x);
+  glass *= 1. - shadow * vec3(.090, .075, .025);
+  glass += (.36 * sheen + .36 * key) * (1.07 - glass);
+
+  // Separate wavelengths on the inside of the rim. The base texture stays
+  // attached to the glass while the spectral highlights follow the view.
+  float band = dot(transmitted, normalize(vec3(-.8,.5,.1))) + .16*sin(.51*time);
+  vec3 spectrum = .5 + .5 * cos(48.*band + vec3(0.,2.094,4.188));
+  glass += (spectrum - .5) * .17 * strip(band, .18) * (1. - facing);
+  glass = mix(glass, vec3(.40,.47,1.), fresnel * (.32 + .24*reflected.x + .32*solid));
+
+  // The cursor acts as a nearby point light, with falloff in all three axes.
+  vec3 delta = vec3(pointer.xy, 1.16) - world;
+  float glow = pointer.z / (1. + 4.2 * dot(delta, delta));
+  float sparkle = pow(max(0., dot(n, normalize(normalize(delta) + eye))), 46.);
+  glass += glow * (.4 + 2.8*sparkle) * (vec3(1.12,1.13,1.2) - glass);
+  color = vec4(glass, 1.);
+}
+`;
+
+function uploadMaterial(gl: WebGL2RenderingContext, image: HTMLImageElement) {
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+  gl.generateMipmap(gl.TEXTURE_2D);
+}
+
+function setup(gl: WebGL2RenderingContext, image: HTMLImageElement) {
+  const program = gl.createProgram();
+  if (!program) throw new Error('Could not create glass program');
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, vertexSource],
+    [gl.FRAGMENT_SHADER, fragmentSource],
+  ] as const) {
+    const shader = gl.createShader(type);
+    if (!shader) throw new Error('Could not create glass shader');
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+    gl.deleteShader(shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    throw new Error(gl.getProgramInfoLog(program) || 'Could not link glass shaders');
+  }
+  gl.useProgram(program);
+
+  const { vertices, indices, stride } = makeGlass();
+  gl.bindVertexArray(gl.createVertexArray());
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
+  for (let attribute = 0; attribute < stride / 3; attribute++) {
+    gl.enableVertexAttribArray(attribute);
+    gl.vertexAttribPointer(attribute, 3, gl.FLOAT, false, stride * 4, attribute * 12);
+  }
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+  gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.CULL_FACE);
+  gl.clearColor(1, 1, 1, 1);
+
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  uploadMaterial(gl, image);
+
+  const weights = gl.getUniformLocation(program, 'weights');
+  const scale = gl.getUniformLocation(program, 'scale');
+  const rotation = gl.getUniformLocation(program, 'rotation');
+  const lift = gl.getUniformLocation(program, 'lift');
+  const pointer = gl.getUniformLocation(program, 'pointer');
+  const time = gl.getUniformLocation(program, 'time');
+  return (t: number, x: number, y: number, proximity: number, fit: number, morph: number, charge: number) => {
+    const ring = Math.max(0, 1 - morph);
+    const ball = Math.max(0, morph - 1);
+    const prism = 1 - ring - ball;
+    gl.uniform3f(weights, ring, prism, ball);
+    gl.uniform1f(scale, fit * (1 - 0.1 * prism) * (1 + 0.035 * charge));
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform3f(
+      rotation,
+      0.105 * Math.sin(t * 0.53) + 0.25 * x + 0.46 * prism,
+      0.075 * Math.sin(t * 0.72) + 0.22 * y + 0.28 * prism,
+      0.045 * Math.sin(t * 0.4) - 0.055 * x - 0.15 * prism,
+    );
+    gl.uniform1f(lift, 0.016 * Math.sin(t * 0.64));
+    gl.uniform3f(pointer, x, y, proximity + charge * 0.5);
+    gl.uniform1f(time, t);
+    gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+  };
+}
+
+// The responsive poster remains visible until the first successful draw.
+export function initFluidKeynote(canvas: HTMLCanvasElement, image: HTMLImageElement) {
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: true });
+  if (!gl) return;
+  let draw = setup(gl, image);
+  let active = false;
+  let morph = 0,
+    targetMorph = 0;
+  let charge = 0,
+    holding = false;
+  let paused = document.documentElement.dataset.motionPaused === 'true';
+  let frame = 0,
+    lastTime = 0,
+    elapsed = 0,
+    fit = 1;
+  let x = 0,
+    y = 0,
+    velocityX = 0,
+    velocityY = 0,
+    proximity = 0;
+  let targetX = 0,
+    targetY = 0,
+    targetProximity = 0;
+
+  const render = () => draw(elapsed, x, y, proximity, fit, morph, charge);
+
+  function animate(now: number) {
+    // Keep the slow idle drift inexpensive. Use the display cadence for interaction.
+    frame = requestAnimationFrame(animate);
+    const idle =
+      !holding && charge === 0 && morph === targetMorph && targetProximity === 0 && proximity < 0.001;
+    if (idle && now - lastTime < 31) return;
+    const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
+    lastTime = now;
+    elapsed += dt;
+    // Filter wheel steps without starting a time-based animation on each scroll.
+    morph += (targetMorph - morph) * (1 - Math.exp(-dt * 13));
+    if (Math.abs(targetMorph - morph) < 0.0001) morph = targetMorph;
+    if (holding || charge > 0) {
+      charge += ((holding ? 1 : 0) - charge) * (1 - Math.exp(-dt * 6));
+      if (charge < 0.001 && !holding) charge = 0;
+      window.dispatchEvent(new CustomEvent('hero:charge', { detail: charge }));
+    }
+
+    // Exact critically damped spring step, stable even on variable refresh displays.
+    const omega = targetProximity > 0 ? 10 : 6;
+    const decay = Math.exp(-omega * dt);
+    const dx = x - targetX,
+      dy = y - targetY;
+    const ax = velocityX + omega * dx,
+      ay = velocityY + omega * dy;
+    x = targetX + (dx + ax * dt) * decay;
+    y = targetY + (dy + ay * dt) * decay;
+    velocityX = (velocityX - omega * ax * dt) * decay;
+    velocityY = (velocityY - omega * ay * dt) * decay;
+    proximity += (targetProximity - proximity) * (1 - decay);
+
+    render();
   }
 
-  let targetMorph = 0;
-  let smoothMorph = 0;
-  let targetX = 0.68;
-  let targetY = 0.5;
-  let smoothX = 0.68;
-  let smoothY = 0.5;
-  let targetHover = 0;
-  let smoothHover = 0;
-  let holding = false;
-  let charge = 0;
-  let chargeVel = 0;
-  let elapsed = 2.0;
-  let lastTs = performance.now();
-  let rafId = 0;
-
-  const syncActs = (morphValue: number) => {
-    const activeIdx = morphValue < 0.65 ? 0 : morphValue < 1.38 ? 1 : 2;
-    acts.forEach((el, idx) => {
-      el.dataset.active = String(idx === activeIdx);
-    });
-    dots.forEach((dot, idx) => {
-      dot.dataset.active = String(idx === activeIdx);
-    });
+  const sync = () => {
+    const running = active && !paused && !document.hidden && !gl.isContextLost();
+    if (running && !frame) {
+      lastTime = performance.now();
+      frame = requestAnimationFrame(animate);
+    } else if (!running && frame) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
   };
 
-  if (gl) {
-    const compile = (type: number, source: string) => {
-      const s = gl.createShader(type);
-      if (!s) return null;
-      gl.shaderSource(s, source);
-      gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-        gl.deleteShader(s);
-        return null;
-      }
-      return s;
-    };
-    const vert = compile(gl.VERTEX_SHADER, VERT_SRC);
-    const frag = compile(gl.FRAGMENT_SHADER, FRAG_SRC);
-    const program = gl.createProgram();
-    if (vert && frag && program) {
-      gl.attachShader(program, vert);
-      gl.attachShader(program, frag);
-      gl.linkProgram(program);
-      gl.deleteShader(vert);
-      gl.deleteShader(frag);
-
-      if (gl.getProgramParameter(program, gl.LINK_STATUS)) {
-        gl.useProgram(program);
-        gl.bindVertexArray(gl.createVertexArray());
-
-        const uRes = gl.getUniformLocation(program, 'uResolution');
-        const uTime = gl.getUniformLocation(program, 'uTime');
-        const uPointer = gl.getUniformLocation(program, 'uPointer');
-        const uHover = gl.getUniformLocation(program, 'uHover');
-        const uMorph = gl.getUniformLocation(program, 'uMorph');
-        const uCharge = gl.getUniformLocation(program, 'uCharge');
-        const uTrail = gl.getUniformLocation(program, 'uTrail[0]');
-
-        let width = 1;
-        let height = 1;
-        const resize = () => {
-          const rect = canvas.getBoundingClientRect();
-          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-          width = Math.max(1, Math.floor(rect.width * dpr));
-          height = Math.max(1, Math.floor(rect.height * dpr));
-          canvas.width = width;
-          canvas.height = height;
-          gl.viewport(0, 0, width, height);
-        };
-        new ResizeObserver(resize).observe(canvas);
-        resize();
-
-        const drawFrame = () => {
-          gl.uniform2f(uRes, width, height);
-          gl.uniform1f(uTime, elapsed);
-          gl.uniform2f(uPointer, smoothX, smoothY);
-          gl.uniform1f(uHover, smoothHover);
-          gl.uniform1f(uMorph, smoothMorph);
-          gl.uniform1f(uCharge, Math.max(0, charge));
-          gl.uniform3fv(uTrail, trailData);
-          gl.drawArrays(gl.TRIANGLES, 0, 3);
-        };
-
-        let trailTick = 0;
-        const tick = (now: number) => {
-          const dt = Math.min(0.04, Math.max(0.001, (now - lastTs) / 1000));
-          lastTs = now;
-          elapsed += dt;
-          trailTick += dt;
-
-          smoothMorph += (targetMorph - smoothMorph) * (1 - Math.exp(-dt * 7.5));
-          smoothX += (targetX - smoothX) * (1 - Math.exp(-dt * 9.0));
-          smoothY += (targetY - smoothY) * (1 - Math.exp(-dt * 9.0));
-          smoothHover += (targetHover - smoothHover) * (1 - Math.exp(-dt * 4.5));
-
-          const chargeTarget = holding ? 1.0 : 0.0;
-          const omega = holding ? 6.5 : 14.0;
-          const damp = holding ? 1.8 * omega : 1.15 * omega;
-          chargeVel += ((chargeTarget - charge) * omega * omega - chargeVel * damp) * dt;
-          charge += chargeVel * dt;
-
-          window.dispatchEvent(new CustomEvent('hero:charge', { detail: Math.max(0, charge) }));
-
-          if (trailTick >= 0.022) {
-            trailTick = 0;
-            for (let i = TRAIL_LEN - 1; i > 0; i--) {
-              trailData[i * 3] = trailData[(i - 1) * 3];
-              trailData[i * 3 + 1] = trailData[(i - 1) * 3 + 1];
-              trailData[i * 3 + 2] = trailData[(i - 1) * 3 + 2] * 0.87;
-            }
-            const speed = Math.hypot(targetX - smoothX, targetY - smoothY);
-            trailData[0] = smoothX;
-            trailData[1] = smoothY;
-            trailData[2] = targetHover > 0.5 ? Math.min(1, 0.25 + speed * 8.5 + (holding ? 0.55 : 0)) : 0;
-          } else {
-            for (let i = 0; i < TRAIL_LEN; i++) {
-              trailData[i * 3 + 2] *= Math.exp(-dt * 1.4);
-            }
-          }
-
-          drawFrame();
-          if (!paused && inViewport && !document.hidden) {
-            rafId = requestAnimationFrame(tick);
-          } else {
-            rafId = 0;
-          }
-        };
-
-        const startLoop = () => {
-          if (rafId || paused || !inViewport || document.hidden) return;
-          lastTs = performance.now();
-          rafId = requestAnimationFrame(tick);
-        };
-        const stopLoop = () => {
-          if (rafId) {
-            cancelAnimationFrame(rafId);
-            rafId = 0;
-          }
-        };
-
-        const updateScroll = () => {
-          const rect = track.getBoundingClientRect();
-          const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
-          const progress = Math.min(1, Math.max(0, -rect.top / scrollable));
-          targetMorph = progress * 2.0;
-          syncActs(targetMorph);
-          if (paused) {
-            smoothMorph = targetMorph;
-            drawFrame();
-          }
-        };
-        updateScroll();
-        window.addEventListener('scroll', updateScroll, { passive: true });
-
-        track.addEventListener('pointermove', (e) => {
-          if (e.pointerType === 'touch') return;
-          const rect = canvas.getBoundingClientRect();
-          targetX = Math.min(1, Math.max(0, (e.clientX - rect.left) / Math.max(1, rect.width)));
-          targetY = 1.0 - Math.min(1, Math.max(0, (e.clientY - rect.top) / Math.max(1, rect.height)));
-          targetHover = 1;
-        });
-
-        track.addEventListener('pointerleave', () => {
-          targetHover = 0;
-          holding = false;
-        });
-
-        track.addEventListener('pointerdown', (e) => {
-          if ((e.target as HTMLElement)?.closest('a, button, h1, p')) return;
-          holding = true;
-        });
-
-        window.addEventListener('pointerup', () => {
-          holding = false;
-        });
-
-        new IntersectionObserver(
-          (entries) => {
-            inViewport = Boolean(entries[0]?.isIntersecting);
-            if (inViewport) startLoop();
-            else stopLoop();
-          },
-          { threshold: 0.01 }
-        ).observe(track);
-
-        document.addEventListener('visibilitychange', () => {
-          if (document.hidden) stopLoop();
-          else startLoop();
-        });
-
-        window.addEventListener('motion:paused', ((event: CustomEvent<boolean>) => {
-          paused = Boolean(event.detail);
-          if (paused) {
-            stopLoop();
-            smoothMorph = targetMorph;
-            drawFrame();
-          } else {
-            startLoop();
-          }
-        }) as EventListener);
-
-        drawFrame();
-        startLoop();
-      }
-    }
-  }
-
-  // Progressive View Transitions hook for Photography Lightbox
-  const lightbox = document.getElementById('photo-lightbox') as HTMLDialogElement | null;
-  if (lightbox && 'startViewTransition' in document && !motionQuery.matches) {
-    let lastThumb: HTMLElement | null = null;
-    document.querySelectorAll<HTMLButtonElement>('[data-photo-trigger]').forEach((btn) => {
-      btn.addEventListener(
-        'click',
-        () => {
-          const thumb = btn.querySelector<HTMLElement>('[data-photo-thumb]');
-          if (!thumb) return;
-          lastThumb = thumb;
-          thumb.style.viewTransitionName = 'active-photo-frame';
-          requestAnimationFrame(() => {
-            thumb.style.viewTransitionName = '';
-          });
-        },
-        { capture: true }
-      );
-    });
-    lightbox.addEventListener('close', () => {
-      if (lastThumb) {
-        lastThumb.style.viewTransitionName = '';
-        lastThumb = null;
-      }
-    });
-  }
-
-  // Cursor-tracked 1px specular hairline beam & optical sheen on the Works directory (no floating popup)
-  const list = document.getElementById('works-list');
-  const isFinePointer = window.matchMedia('(pointer: fine)').matches;
-  if (!list || !isFinePointer || motionQuery.matches) return;
-
-  list.querySelectorAll<HTMLElement>('[data-work-row]').forEach((row) => {
-    row.addEventListener(
-      'pointermove',
-      (e) => {
-        if (e.pointerType === 'touch') return;
-        const rect = row.getBoundingClientRect();
-        row.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
-        row.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
-      },
-      { passive: true }
-    );
+  const resize = () => {
+    const size = Math.min(1600, Math.round(canvas.clientWidth * Math.min(window.devicePixelRatio, 2)));
+    if (!size || gl.isContextLost()) return;
+    fit = image.clientWidth / canvas.clientWidth;
+    canvas.width = canvas.height = size;
+    gl.viewport(0, 0, size, size);
+    render();
+    canvas.dataset.ready = 'true';
+  };
+  const reset = () => {
+    targetX = targetY = targetProximity = 0;
+    holding = false;
+  };
+  window.addEventListener(
+    'pointermove',
+    (event) => {
+      if (!frame || event.pointerType === 'touch') return;
+      const rect = image.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const u = ((event.clientX - rect.left) * 2) / rect.width - 1;
+      const v = 1 - ((event.clientY - rect.top) * 2) / rect.height;
+      // Ease back into the idle motion as the pointer leaves the sculpture.
+      const weight = Math.min(1, Math.max(0, (1.8 - Math.hypot(u, v)) / 0.85));
+      targetProximity = weight * weight * (3 - 2 * weight);
+      targetX = u * targetProximity;
+      targetY = v * targetProximity;
+    },
+    { passive: true },
+  );
+  window.addEventListener('pointerdown', (event) => {
+    if (
+      frame &&
+      event.button === 0 &&
+      event.pointerType !== 'touch' &&
+      targetProximity > 0.25 &&
+      !(event.target as Element).closest('a,button,[data-fluid-heading]')
+    )
+      holding = true;
   });
+  window.addEventListener('pointerup', () => {
+    holding = false;
+  });
+  window.addEventListener('pointercancel', reset);
+  document.documentElement.addEventListener('pointerleave', reset);
+  window.addEventListener('blur', reset);
+  window.addEventListener('motion:paused', (event) => {
+    paused = (event as CustomEvent<boolean>).detail;
+    reset();
+    if (paused && charge > 0) {
+      charge = 0;
+      window.dispatchEvent(new CustomEvent('hero:charge', { detail: 0 }));
+      render();
+    }
+    sync();
+  });
+  document.addEventListener('visibilitychange', () => {
+    reset();
+    sync();
+  });
+  canvas.addEventListener('webglcontextlost', (event) => {
+    event.preventDefault();
+    delete canvas.dataset.ready;
+    sync();
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    draw = setup(gl, image);
+    resize();
+    sync();
+  });
+  // A responsive srcset may select a sharper source after a resize.
+  image.addEventListener('load', () => {
+    if (gl.isContextLost()) return;
+    uploadMaterial(gl, image);
+    render();
+  });
+  new ResizeObserver(resize).observe(canvas);
+  return (progress: number, visible: boolean) => {
+    targetMorph = progress;
+    if (!active || paused) {
+      morph = targetMorph;
+      if (visible && !gl.isContextLost()) render();
+    }
+    active = visible;
+    if (!active) reset();
+    sync();
+  };
 }

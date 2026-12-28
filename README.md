@@ -2,7 +2,7 @@
 
 Personal homepage for **Bob Bao** — Software, design, and photography.
 
-Designed in an **Apple Liquid Glass** light aesthetic with **Astro 5**, **Tailwind CSS v4**, a zero-dependency **WebGL2 GLSL 300 es 3D raymarched Liquid Glass sculpture**, native modern Web APIs (CSS Scroll-Driven Animations, `linear()` spring easing, top-layer `<dialog>` Spotlight palette & EXIF lightbox), and **Cloudflare Workers Static Assets + Edge APIs**.
+Designed in an **Apple Liquid Glass** light aesthetic with **Astro 5**, **Tailwind CSS v4**, a **WebGL2 glass sculpture** that morphs from a ribbon into a prism and a sphere as you scroll, native modern Web APIs (CSS Scroll-Driven Animations, `linear()` spring easing, top-layer `<dialog>` Spotlight palette & EXIF lightbox), and **Cloudflare Workers Static Assets + Edge APIs**.
 
 ## Architecture
 

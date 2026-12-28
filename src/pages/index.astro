@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import glassRibbon from '../assets/glass-ribbon.png';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Navbar from '../components/Navbar.astro';
 import PhotographySection from '../components/PhotographySection.astro';
@@ -7,11 +9,20 @@ import Overlays from '../components/Overlays.astro';
 import { PROFILE } from '../data/profile';
 import { PROJECTS } from '../data/projects';
 
-const act1Words = PROFILE.heroTitle.split(' ');
-const act2Title = 'Crafted with quiet precision.';
-const act2Words = act2Title.split(' ');
-const act3Title = 'Six live products. One craft.';
-const act3Words = act3Title.split(' ');
+const acts = [
+  {
+    title: PROFILE.heroTitle,
+    description: 'Software engineer, designer, and photographer.',
+  },
+  {
+    title: 'Crafted with quiet precision.',
+    description: 'Engineering at MoeGo and building independent products from idea to launch.',
+  },
+  {
+    title: 'Six live products. One craft.',
+    description: 'Designed for clarity, speed, and everyday use.',
+  },
+];
 
 const workVisuals: Record<string, { tag: string; tint: string }> = {
   unmarky: {
@@ -44,127 +55,90 @@ const workVisuals: Record<string, { tag: string; tint: string }> = {
 <BaseLayout title={`${PROFILE.name} — ${PROFILE.domain}`} canonicalPath="/">
   <Navbar />
   <main id="top">
-    <!-- Fluid Keynote Hero: 270svh Full-Bleed Sticky 3-Act Morphing Optical Sculpture + Fluid Variable Typography -->
-    <section id="keynote-track" class="relative h-[270svh] bg-white select-none">
+    <!-- The responsive poster also supplies the ribbon’s baked glass material. -->
+    <section id="keynote-track" class="relative h-[300svh] bg-white select-none">
       <div class="sticky top-0 flex h-[100svh] w-full items-start overflow-hidden pt-24 sm:items-center sm:pt-0">
-        <canvas
-          id="keynote-canvas"
-          class="pointer-events-none absolute inset-0 h-full w-full"
-          aria-hidden="true"
-        ></canvas>
-
-        <div class="relative z-10 mx-auto grid w-full max-w-[1260px] items-center px-5 sm:h-full sm:px-8">
+        <div class="hero-glass" aria-hidden="true">
+          <Image
+            src={glassRibbon}
+            alt=""
+            widths={[480, 768, 1024, glassRibbon.width]}
+            sizes="(max-width: 639px) 94vw, min(49vw, 84svh, 780px)"
+            format="webp"
+            quality={92}
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+          <canvas id="keynote-canvas"></canvas>
+        </div>
+        <div class="hero-copy relative z-10 mx-auto grid w-full items-center px-5 sm:h-full">
           <div class="relative min-h-[250px] sm:min-h-[280px]">
-            <!-- Act 1 -->
-            <div data-keynote-act="0" data-active="true" class="keynote-act absolute inset-0 flex flex-col justify-start sm:justify-center">
-              <h1
-                id="main-content"
-                tabindex="-1"
-                translate="no"
-                aria-label={PROFILE.heroTitle}
-                data-fluid-heading
-                class="font-display m-0 select-text text-[3.5rem] leading-[0.94] font-medium tracking-[-0.04em] text-[var(--ink-primary)] outline-none sm:text-[6rem]"
-              >
-                {
-                  act1Words.map((word, wordIdx) => (
-                    <>
-                      <span class="k-word inline-block whitespace-nowrap" style={`--w-i: ${wordIdx};`}>
-                        {Array.from(word).map((ch) => (
-                          <span data-hero-char class="hero-char inline-block">
-                            {ch}
+            {
+              acts.map(({ title, description }, index) => {
+                const Heading = index === 0 ? 'h1' : 'p';
+                const words = title.split(' ');
+                return (
+                  <div
+                    data-keynote-act={index}
+                    data-active={String(index === 0)}
+                    inert={index !== 0}
+                    class="keynote-act absolute inset-0 flex flex-col justify-start sm:justify-center"
+                  >
+                    <Heading
+                      id={index === 0 ? 'main-content' : undefined}
+                      tabindex={index === 0 ? -1 : undefined}
+                      translate="no"
+                      aria-label={title}
+                      data-fluid-heading
+                      class="hero-statement font-display m-0 select-text leading-[1.02] font-medium tracking-[-0.036em] text-[var(--ink-primary)]"
+                    >
+                      {words.map((word, wordIdx) => (
+                        <>
+                          <span class="k-word inline-flex items-baseline whitespace-nowrap" style={`--w-i: ${wordIdx};`}>
+                            {Array.from(word).map((ch) => (
+                              <span data-hero-char class="hero-char">{ch}</span>
+                            ))}
                           </span>
-                        ))}
-                      </span>
-                      {wordIdx < act1Words.length - 1 && ' '}
-                    </>
-                  ))
-                }
-              </h1>
-
-              <p class="mt-4 mb-0 max-w-[26ch] select-text text-[1.15rem] leading-[1.4] text-[var(--ink-secondary)] sm:mt-5 sm:text-[1.5rem]">
-                Software engineer, designer, and photographer.
-              </p>
-
-              <div class="mt-7 flex flex-wrap items-center gap-4 sm:mt-9">
-                <a
-                  href="#works"
-                  class="tactile-btn tap-target inline-flex min-h-11 items-center rounded-full bg-[var(--ink-primary)] px-7 py-2.5 text-[15px] font-medium text-white no-underline hover:opacity-88"
-                >
-                  Selected work
-                </a>
-              </div>
-            </div>
-
-            <!-- Act 2 -->
-            <div data-keynote-act="1" data-active="false" class="keynote-act absolute inset-0 flex flex-col justify-start sm:justify-center">
-              <p
-                aria-label={act2Title}
-                data-fluid-heading
-                class="font-display m-0 max-w-[13ch] select-text text-[2.65rem] leading-[1.02] font-medium tracking-[-0.036em] text-[var(--ink-primary)] sm:text-[4.85rem]"
-              >
-                {
-                  act2Words.map((word, wordIdx) => (
-                    <>
-                      <span class="k-word inline-block whitespace-nowrap" style={`--w-i: ${wordIdx};`}>
-                        {Array.from(word).map((ch) => (
-                          <span data-hero-char class="hero-char inline-block">
-                            {ch}
-                          </span>
-                        ))}
-                      </span>
-                      {wordIdx < act2Words.length - 1 && ' '}
-                    </>
-                  ))
-                }
-              </p>
-              <p class="mt-4 mb-0 max-w-[28ch] select-text text-[1.1rem] leading-[1.5] text-[var(--ink-secondary)] sm:mt-5 sm:text-[1.35rem]">
-                Engineering at MoeGo and building independent products from idea to launch.
-              </p>
-            </div>
-
-            <!-- Act 3 -->
-            <div data-keynote-act="2" data-active="false" class="keynote-act absolute inset-0 flex flex-col justify-start sm:justify-center">
-              <p
-                aria-label={act3Title}
-                data-fluid-heading
-                class="font-display m-0 max-w-[13ch] select-text text-[2.65rem] leading-[1.02] font-medium tracking-[-0.036em] text-[var(--ink-primary)] sm:text-[4.85rem]"
-              >
-                {
-                  act3Words.map((word, wordIdx) => (
-                    <>
-                      <span class="k-word inline-block whitespace-nowrap" style={`--w-i: ${wordIdx};`}>
-                        {Array.from(word).map((ch) => (
-                          <span data-hero-char class="hero-char inline-block">
-                            {ch}
-                          </span>
-                        ))}
-                      </span>
-                      {wordIdx < act3Words.length - 1 && ' '}
-                    </>
-                  ))
-                }
-              </p>
-              <p class="mt-4 mb-0 max-w-[28ch] select-text text-[1.1rem] leading-[1.5] text-[var(--ink-secondary)] sm:mt-5 sm:text-[1.35rem]">
-                Designed for clarity, speed, and everyday use.
-              </p>
-            </div>
+                          {wordIdx < words.length - 1 && ' '}
+                        </>
+                      ))}
+                    </Heading>
+                    <p class="hero-intro mt-4 mb-0 max-w-[28ch] select-text text-[1.1rem] leading-[1.5] text-[var(--ink-secondary)] sm:mt-5 sm:text-[1.35rem]">
+                      {description}
+                    </p>
+                    {index === 0 && (
+                      <div class="mt-7 flex flex-wrap items-center gap-4 sm:mt-9">
+                        <a href="#works" class="hero-action tactile-btn tap-target inline-flex min-h-11 items-center rounded-full bg-black text-white no-underline">
+                          Selected work
+                          <svg class="ml-3 size-[1.05em]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                            <path d="M8 1v13m-5-5 5 5 5-5" />
+                          </svg>
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            }
           </div>
         </div>
 
+        <span class="scroll-hint" aria-hidden="true">Scroll</span>
         <!-- Subtle vertical 3-act progress indicator -->
         <div
-          class="pointer-events-none absolute top-1/2 right-5 z-20 hidden -translate-y-1/2 flex-col gap-2.5 sm:right-8 md:flex"
+          class="pointer-events-none hero-steps absolute top-1/2 z-20 hidden -translate-y-1/2 flex-col gap-5 md:flex"
           aria-hidden="true"
         >
-          <span data-keynote-dot="0" data-active="true" class="h-6 w-1 rounded-full bg-black/15 transition-[height,background-color] duration-300 data-[active=true]:h-10 data-[active=true]:bg-[var(--ink-primary)]"></span>
-          <span data-keynote-dot="1" data-active="false" class="h-6 w-1 rounded-full bg-black/15 transition-[height,background-color] duration-300 data-[active=true]:h-10 data-[active=true]:bg-[var(--ink-primary)]"></span>
-          <span data-keynote-dot="2" data-active="false" class="h-6 w-1 rounded-full bg-black/15 transition-[height,background-color] duration-300 data-[active=true]:h-10 data-[active=true]:bg-[var(--ink-primary)]"></span>
+          <span data-keynote-dot="0" data-active="true" class="size-2 rounded-full bg-black/20 transition-colors duration-500 data-[active=true]:bg-black"></span>
+          <span data-keynote-dot="1" data-active="false" class="size-2 rounded-full bg-black/20 transition-colors duration-500 data-[active=true]:bg-black"></span>
+          <span data-keynote-dot="2" data-active="false" class="size-2 rounded-full bg-black/20 transition-colors duration-500 data-[active=true]:bg-black"></span>
         </div>
 
         <button
           type="button"
           data-toggle-motion
-          class="liquid-glass tactile-btn tap-target absolute right-5 bottom-6 z-20 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[var(--ink-primary)] hover:scale-105 sm:right-8"
+          class="hero-pause tactile-btn tap-target absolute bottom-6 z-20 inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-black/60 text-black hover:scale-105"
           aria-label="Pause animation"
         >
           <svg data-icon-pause class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -179,7 +153,7 @@ const workVisuals: Record<string, { tag: string; tint: string }> = {
     </section>
 
     <!-- Obsidian Architectural Works Directory: Cursor-Lit Specular Hairlines + Focus Spotlight (No Popup) -->
-    <section id="works" class="obsidian-stage relative scroll-mt-16 overflow-hidden px-5 py-24 sm:px-8 sm:py-28">
+    <section id="works" class="obsidian-stage relative overflow-hidden px-5 py-24 sm:px-8 sm:py-28">
       <!-- Whisper-subtle silver-sapphire horizon light echoing the Hero optical glass above -->
       <div class="obsidian-horizon pointer-events-none absolute inset-x-0 top-0 h-[340px]" aria-hidden="true"></div>
 

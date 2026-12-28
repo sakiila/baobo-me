@@ -3,6 +3,7 @@
 
 interface CharState {
   el: HTMLElement;
+  advance: number;
   x: number;
   y: number;
   scale: number;
@@ -18,7 +19,7 @@ interface ActGroup {
   actEl: HTMLElement;
   headingEl: HTMLElement;
   chars: CharState[];
-  isLead: boolean;
+  baseWeight: number;
 }
 
 export function initFluidType(): void {
@@ -27,20 +28,24 @@ export function initFluidType(): void {
 
   const actEls = Array.from(track.querySelectorAll<HTMLElement>('[data-keynote-act]'));
   const groups: ActGroup[] = actEls
-    .map((actEl, idx) => {
+    .map((actEl) => {
       const headingEl = actEl.querySelector<HTMLElement>('[data-fluid-heading]');
       if (!headingEl) return null;
+      const style = getComputedStyle(headingEl);
+      const baseWeight = Number(style.fontWeight);
+      const fontSize = parseFloat(style.fontSize);
       const charEls = Array.from(headingEl.querySelectorAll<HTMLElement>('[data-hero-char]'));
       return {
         actEl,
         headingEl,
-        isLead: idx === 0,
+        baseWeight,
         chars: charEls.map((el) => ({
           el,
+          advance: el.getBoundingClientRect().width / fontSize,
           x: 0,
           y: 0,
           scale: 1,
-          wght: 500,
+          wght: baseWeight,
           prism: 0,
           vx: 0,
           vy: 0,
@@ -52,6 +57,12 @@ export function initFluidType(): void {
     .filter((g): g is ActGroup => Boolean(g));
 
   if (groups.length === 0) return;
+
+  // Preserve each glyph's advance in em as the weight changes. Otherwise a
+  // long press can push a word onto an extra line and shift the whole block.
+  for (const group of groups) {
+    for (const c of group.chars) c.el.style.width = `${c.advance}em`;
+  }
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(pointer: fine)').matches;
@@ -69,12 +80,12 @@ export function initFluidType(): void {
   let remeasureTimer = 0;
 
   const resetGroup = (g: ActGroup) => {
-    g.headingEl.style.letterSpacing = '';
+    g.headingEl.style.scale = '';
     for (const c of g.chars) {
       c.x = 0;
       c.y = 0;
       c.scale = 1;
-      c.wght = 500;
+      c.wght = g.baseWeight;
       c.prism = 0;
       c.vx = 0;
       c.vy = 0;
@@ -85,13 +96,11 @@ export function initFluidType(): void {
   };
 
   const measureGroup = (g: ActGroup) => {
+    // The transform origin stays at 50% / 60%. Read without forcing a layout per character.
     for (const c of g.chars) {
-      const prev = c.el.style.transform;
-      c.el.style.transform = 'none';
       const r = c.el.getBoundingClientRect();
-      c.baseCx = r.left + r.width * 0.5;
-      c.baseCy = r.top + r.height * 0.5;
-      c.el.style.transform = prev;
+      c.baseCx = r.left + r.width * 0.5 - c.x;
+      c.baseCy = r.top + r.height * 0.5 - c.y;
     }
   };
 
@@ -106,7 +115,8 @@ export function initFluidType(): void {
       window.clearTimeout(remeasureTimer);
       remeasureTimer = window.setTimeout(() => {
         measureGroup(groups[activeIdx]);
-      }, 680);
+        if (ptrInside) ensureLoop();
+      }, 1150);
       ensureLoop();
     }
   };
@@ -126,27 +136,22 @@ export function initFluidType(): void {
       return;
     }
 
-    const radius = g.isLead ? 175 : 132;
-    const pullX = g.isLead ? 8.5 : 2.6;
-    const pullY = g.isLead ? 7.5 : 5.8;
-    const scaleBoost = g.isLead ? 0.088 : 0.052;
-    const baseTracking = g.isLead ? -0.04 : -0.036;
+    const radius = 132;
+    const pullX = 2.6;
+    const pullY = 5.8;
+    const scaleBoost = 0.052;
+    const { baseWeight } = g;
 
     const chargeSw = Math.min(1, charge);
     let anyActive = false;
 
-    if (chargeSw > 0.005) {
-      g.headingEl.style.letterSpacing = `${(baseTracking + chargeSw * 0.024).toFixed(4)}em`;
-      anyActive = true;
-    } else if (g.headingEl.style.letterSpacing) {
-      g.headingEl.style.letterSpacing = '';
-    }
+    g.headingEl.style.scale = chargeSw > 0.005 ? String(1 + chargeSw * 0.035) : '';
 
     for (const c of g.chars) {
       let tx = 0;
       let ty = 0;
-      let tScale = 1 + chargeSw * 0.04;
-      let tWght = 500 + chargeSw * 200;
+      let tScale = 1;
+      let tWght = baseWeight + chargeSw * (700 - baseWeight);
       let tPrism = chargeSw * 2.2;
 
       if (ptrInside && finePointer) {
@@ -158,11 +163,11 @@ export function initFluidType(): void {
           tx = (dx / Math.max(22, d)) * inf * pullX;
           ty = (dy / Math.max(22, d)) * inf * pullY;
           tScale += inf * scaleBoost;
-          tWght = Math.min(700, 500 + inf * 200 + chargeSw * 140);
-          tPrism = Math.max(tPrism, inf * (g.isLead ? 3.1 : 2.6));
+          tWght = Math.min(700, baseWeight + inf * 200 + chargeSw * 140);
+          tPrism = Math.max(tPrism, inf * 2.6);
         } else if (d < radius * 1.65) {
           const outer = 1 - (d - radius) / (radius * 0.65);
-          tWght = Math.max(340, 500 - outer * 85 + chargeSw * 160);
+          tWght = Math.max(340, baseWeight - outer * 85 + chargeSw * 160);
         }
       }
 
@@ -179,11 +184,11 @@ export function initFluidType(): void {
       c.prism += (tPrism - c.prism) * blend;
 
       const moving =
-        Math.abs(c.x) > 0.05 ||
-        Math.abs(c.y) > 0.05 ||
-        Math.abs(c.scale - 1) > 0.001 ||
-        Math.abs(c.wght - 500) > 0.6 ||
-        c.prism > 0.04;
+        Math.abs(c.x - tx) > 0.05 ||
+        Math.abs(c.y - ty) > 0.05 ||
+        Math.abs(c.scale - tScale) > 0.001 ||
+        Math.abs(c.wght - tWght) > 0.6 ||
+        Math.abs(c.prism - tPrism) > 0.04;
       if (moving) anyActive = true;
 
       c.el.style.transform = `translate3d(${c.x.toFixed(2)}px, ${c.y.toFixed(2)}px, 0) scale(${c.scale.toFixed(4)})`;
@@ -194,7 +199,7 @@ export function initFluidType(): void {
           : '';
     }
 
-    if (anyActive || ptrInside) {
+    if (anyActive) {
       rafId = requestAnimationFrame(step);
     } else {
       rafId = 0;
@@ -225,22 +230,15 @@ export function initFluidType(): void {
     ensureLoop();
   });
 
-  window.addEventListener(
-    'scroll',
-    () => {
-      syncActiveAct();
+  const updateLayout = () => {
+    syncActiveAct();
+    if (ptrInside && inViewport && !paused) {
       measureGroup(groups[activeIdx]);
-    },
-    { passive: true }
-  );
-
-  window.addEventListener(
-    'resize',
-    () => {
-      measureGroup(groups[activeIdx]);
-    },
-    { passive: true }
-  );
+      ensureLoop();
+    }
+  };
+  window.addEventListener('scroll', updateLayout, { passive: true });
+  window.addEventListener('resize', updateLayout);
 
   window.addEventListener('hero:charge', ((e: CustomEvent<number>) => {
     const nextCharge = Number(e.detail) || 0;

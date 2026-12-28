@@ -1,6 +1,3 @@
-import { initFluidKeynote } from './fluid-keynote';
-import { initFluidType } from './fluid-type';
-
 interface GithubPayload {
   publicRepos: number;
   totalStars: number;
@@ -109,6 +106,7 @@ async function copyText(text: string, label: string): Promise<void> {
 // --- Apple-style circular pause / play control (WCAG 2.2.2) ---
 function applyPausedState(paused: boolean, notify = true): void {
   document.documentElement.dataset.motionPaused = String(paused);
+  if (paused) delete document.documentElement.dataset.intro;
   try {
     localStorage.setItem('baobo-motion-paused', String(paused));
   } catch {
@@ -469,7 +467,7 @@ function initHeaderScrollState(): void {
     if (worksRect && worksRect.top <= probeY && worksRect.bottom > probeY) {
       surface = 'dark';
       themeColor = '#08090c';
-    } else if (trackRect && trackRect.bottom > probeY) {
+    } else if (trackRect && trackRect.bottom >= window.innerHeight - 1) {
       surface = 'hero';
       const scrollable = Math.max(1, (track?.offsetHeight || 1) - window.innerHeight);
       const progress = Math.min(1, Math.max(0, -trackRect.top / scrollable));
@@ -514,16 +512,147 @@ function initHeaderScrollState(): void {
   sync();
 }
 
+function initHero(): void {
+  const track = document.getElementById('keynote-track');
+  if (!track) return;
+  const acts = Array.from(track.querySelectorAll<HTMLElement>('[data-keynote-act]'));
+  const dots = Array.from(track.querySelectorAll<HTMLElement>('[data-keynote-dot]'));
+
+  const ribbon = track.querySelector<HTMLElement>('.hero-glass');
+  const image = ribbon?.querySelector('img');
+  if (ribbon && image && !image.complete) {
+    // Wait for the image on slower connections without delaying the text.
+    ribbon.style.animationPlayState = 'paused';
+    image.addEventListener('load', () => { ribbon.style.animationPlayState = ''; }, { once: true });
+  }
+
+  let updateGlass: ((progress: number, visible: boolean) => void) | undefined;
+  let current = -1;
+  const syncActs = (activeIdx: number) => {
+    if (activeIdx === current) return;
+    current = activeIdx;
+    acts.forEach((el, idx) => {
+      el.inert = idx !== activeIdx;
+      el.dataset.active = String(idx === activeIdx);
+    });
+    dots.forEach((dot, idx) => {
+      dot.dataset.active = String(idx === activeIdx);
+    });
+  };
+
+  // Allow each finished shape to rest around the three page positions.
+  const transition = (value: number) => {
+    const t = Math.min(1, Math.max(0, (value - .12) / .76));
+    return t * t * (3 - 2 * t);
+  };
+  const sync = () => {
+    const rect = track.getBoundingClientRect();
+    const range = Math.max(1, rect.height - (track.firstElementChild?.clientHeight ?? window.innerHeight));
+    const progress = -2 * rect.top / range;
+    const morph = transition(progress) + transition(progress - 1);
+    syncActs(Math.round(morph));
+    updateGlass?.(morph, rect.top < window.innerHeight && rect.bottom > 0);
+  };
+  window.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync);
+  sync();
+
+  // Give the static content a paint before downloading and compiling effects.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    void Promise.all([import('./fluid-type'), document.fonts.ready])
+      .then(([m]) => m.initFluidType())
+      .catch(console.warn);
+    const canvas = ribbon?.querySelector('canvas');
+    if (canvas && image) {
+      const start = () => {
+        void import('./fluid-keynote').then(({ initFluidKeynote }) => {
+          updateGlass = initFluidKeynote(canvas, image);
+          sync();
+        }).catch(console.warn);
+      };
+      if (image.complete && image.naturalWidth) start();
+      else image.addEventListener('load', start, { once: true });
+    }
+  }));
+}
+
+function initGalleryEffects(): void {
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Progressive View Transitions hook for Photography Lightbox
+  const lightbox = document.getElementById('photo-lightbox') as HTMLDialogElement | null;
+  if (lightbox && 'startViewTransition' in document && !motionQuery.matches) {
+    let lastThumb: HTMLElement | null = null;
+    document.querySelectorAll<HTMLButtonElement>('[data-photo-trigger]').forEach((btn) => {
+      btn.addEventListener(
+        'click',
+        () => {
+          const thumb = btn.querySelector<HTMLElement>('[data-photo-thumb]');
+          if (!thumb) return;
+          lastThumb = thumb;
+          thumb.style.viewTransitionName = 'active-photo-frame';
+          requestAnimationFrame(() => {
+            thumb.style.viewTransitionName = '';
+          });
+        },
+        { capture: true }
+      );
+    });
+    lightbox.addEventListener('close', () => {
+      if (lastThumb) {
+        lastThumb.style.viewTransitionName = '';
+        lastThumb = null;
+      }
+    });
+  }
+
+  // Cursor-tracked 1px specular hairline beam & optical sheen on the Works directory (no floating popup)
+  const list = document.getElementById('works-list');
+  const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+  if (!list || !isFinePointer || motionQuery.matches) return;
+
+  list.querySelectorAll<HTMLElement>('[data-work-row]').forEach((row) => {
+    row.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType === 'touch') return;
+        const rect = row.getBoundingClientRect();
+        row.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
+        row.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
+      },
+      { passive: true }
+    );
+  });
+}
+
+function initSections(): void {
+  const github = document.querySelector('[data-github-line]');
+  if (!('IntersectionObserver' in window)) {
+    if (github) void hydrateGithubLine();
+    return;
+  }
+  const observer = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(target);
+      if (target === github) void hydrateGithubLine();
+      else target.classList.add('entered');
+    }
+  }, { rootMargin: '0px 0px 60px' });
+  if (github) observer.observe(github);
+  document.querySelectorAll('#works h2, [data-work-row], #photography h2, [data-photo-trigger], #about > div > *')
+    .forEach(el => observer.observe(el));
+}
+
 const boot = () => {
   initMotionControls();
   initHeaderScrollState();
-  initFluidKeynote();
-  initFluidType();
+  initHero();
+  initSections();
+  initGalleryEffects();
   initScrollFilamentFallback();
   initCommandPalette();
   initPhotoLightbox();
   initCopyButtons();
-  void hydrateGithubLine();
 };
 
 if (document.readyState === 'loading') {

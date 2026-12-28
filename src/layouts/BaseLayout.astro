@@ -59,7 +59,7 @@ const structuredData = {
     <meta name="description" content={description} />
     <meta name="theme-color" content="#ffffff" />
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
 
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalUrl} />
@@ -80,6 +80,8 @@ const structuredData = {
           const saved = localStorage.getItem('baobo-motion-paused');
           if (reduced || saved === 'true') {
             document.documentElement.dataset.motionPaused = 'true';
+          } else if (location.pathname === '/' && !location.hash) {
+            document.documentElement.dataset.intro = '';
           }
         } catch {}
       })();
